@@ -5,5 +5,7 @@ date: "2026-12-02"
 output: html_document
 ---
 
+```{r}
+DTS_fulltext <- read_csv("DTS_articles_fulltext.csv")
+```
 
-hellaur
