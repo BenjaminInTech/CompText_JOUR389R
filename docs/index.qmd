@@ -1,11 +1,78 @@
 ---
-title: "Final Project"
+title: "JOUR389R Final Project"
 author: "Benji Leung"
 date: "12/6/2026"
 format:
   html:
     theme: cosmo
 ---
+
+```{=html}
+<style>
+  code {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Lighter eggshell page background */
+  body,
+  #quarto-content,
+  .page-columns {
+    background-color: #FAF8F2;
+  }
+
+  /* Make the DT tables white */
+  .dataTables_wrapper,
+  table.dataTable,
+  table.dataTable tbody tr,
+  table.dataTable tbody td {
+    background-color: #FFFFFF !important;
+  }
+  .dataTables_wrapper {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #E6E2D6;
+  }
+
+  /* Summary boxes */
+  .summary-box {
+    background-color: #F0F5EC;      /* very light sage */
+    border-left: 5px solid #8FAF82; /* sage accent */
+    color: #2F3A2F;
+    padding: 12px 18px;
+    margin: 18px 0;
+    border-radius: 6px;
+  }
+  .summary-box h4 {
+    margin-top: 0;
+    color: #4F6B43;
+  }
+
+  .center { text-align: center; }
+</style>
+```
+
+<div style="text-align: center;">
+# Perspectives and Portrayal of Assistive Technologies for d/Deaf/hard-of-hearing people in News Media
+</div>
+
+::: {style="font-size: 0.85em;"}
+d/Deaf and Hard-of-Hearing people have long been outcast from society due to varying factors such as communication barriers. With the recent societal boom in technological innovation, assistive technologies have begun to show up and intend to uplift those who struggle from disability.
+
+The field of technology continues to innovate new methods of communication and accessibility. It is important to see how these developments are represented in news media. Technologies such as automated captioning, sign-language recognition, and artificial intelligence have incredible potential to break down communication barriers. But their effectiveness and accessibility may vary depending on the needs and experiences of users.
+
+This project examines how news articles portray these technologies, focusing on the language used to describe their benefits, limitations, and overall effectiveness. It investigates whether news coverage emphasizes the importance of technological advancements in assistive technology while acknowledging the why behind equitable solutions.
+
+The dataset comprises 210 unique news articles collected from NexisUni. The publication dates range from October 13th, 1983 to November 26th, 2026.
+
+The search terms used to find the articles in NexisUni are as follows:
+
+- `Deaf AND Sentiment AND Technology`
+- `Deaf /50 sentiment /50 tech*`
+- `(deaf OR "hearing impaired") W/50 (technology OR technolog* OR innovation OR "assistive technology") W/50 (opinion* OR perception* OR attitude* OR sentiment* OR reaction*) AND NOT "tone-deaf"`
+:::
+
+
 
 ```{r}
 #| message: false
@@ -28,6 +95,11 @@ library(slam)
 library(lubridate)
 library(kableExtra)
 library(reshape2)
+
+theme_set(
+  theme_minimal() +
+    theme(plot.background = element_rect(fill = "#FFFFFF", color = NA))
+)
 ```
 
 ```{r}
@@ -36,8 +108,6 @@ library(reshape2)
 #| include: false
 DTS_fulltext <- read_csv("DTS_articles_fulltext.csv")
 ```
-
-### Bigrams
 
 ```{r}
 #| message: false
@@ -64,12 +134,8 @@ bigram_filtered <- bigrams |>
   filter(!word1 %in% stop_words$word) |> 
   filter(!word2 %in% stop_words$word) |> 
   count(word1, word2, sort = TRUE)
-```
 
-```{r}
-datatable(bigram_filtered,
-          caption = "Initial Bigram Without Filtering",
-          options = list(pageLength = 10))
+bigram_initial <- bigram_filtered
 ```
 
 ```{r}
@@ -152,12 +218,6 @@ bigram_filtered <- bigram_filtered |>
   )
 ```
 
-```{r}
-datatable(bigram_filtered,
-          caption = "Filtered Out Stopwords Bigram",
-          options = list(pageLength = 10))
-```
-
 
 ```{r}
 #| message: false
@@ -165,12 +225,6 @@ datatable(bigram_filtered,
 #| include: false
 deaf_bigram <- bigram_filtered |> 
   filter(grepl("deaf", word1, ignore.case = TRUE) | grepl("deaf", word2, ignore.case = TRUE))
-```
-
-```{r}
-datatable(deaf_bigram,
-          caption = "Bigrams with the Word Deaf in Them",
-          options = list(pageLength = 10))
 ```
 
 
@@ -194,10 +248,6 @@ DTS_analyze <- DTS_fulltext |>
 DTS_sentiment <- DTS_analyze %>%
   get_sentences() %>%
   sentiment_by(by = c("id"))
-```
-
-```{r}
-print(paste0("From this exercise, the most positive sentence in the DTS database was scored at ", max(DTS_sentiment$ave_sentiment), " while the most negative was scored at ", min(DTS_sentiment$ave_sentiment),". For context, the median value was ", median(DTS_sentiment$ave_sentiment), " and the standard deviation was ", sd(DTS_sentiment$ave_sentiment), "."))
 ```
 
 
@@ -278,12 +328,6 @@ KWIC_bigram_filtered <- KWIC_bigram |>
   count(word1, word2, sort = TRUE)
 ```
 
-```{r}
-datatable(KWIC_bigram_filtered,
-          caption = "Bigrams focused on the KWIC sentences",
-          options = list(pageLength = 10))
-```
-
 
 
 
@@ -308,58 +352,22 @@ DTS_KWIC_sentiment <- DTS_KWIC_analyze %>%
 ```
 
 ```{r}
+#| message: false
+#| warning: false
+#| include: false
+non_KWIC_to_analyze <- DTS_analyze |> 
+  filter(!id %in% KWIC_IDs$id)
 
-print(paste0("From this exercise, the most positive sentence in the DTS database was scored at ", max(DTS_KWIC_sentiment$ave_sentiment), " while the most negative was scored at ", min(DTS_KWIC_sentiment$ave_sentiment),". For context, the median value was ", median(DTS_KWIC_sentiment$ave_sentiment), " and the standard deviation was ", sd(DTS_KWIC_sentiment$ave_sentiment), "."))
-        
+DTS_non_KWIC_sentiment <- non_KWIC_to_analyze %>%
+  get_sentences() %>%
+  sentiment_by(by = c("id"))
 ```
 
 
 
 
 
-```{r}
-summary_stats <- bind_rows(
-  DTS_sentiment %>%
-    summarise(
-      Max    = max(ave_sentiment, na.rm = TRUE),
-      Min    = min(ave_sentiment, na.rm = TRUE),
-      Median = median(ave_sentiment, na.rm = TRUE),
-      SD     = sd(ave_sentiment, na.rm = TRUE)
-    ) %>% mutate(dataset = "All DTS"),
-  DTS_KWIC_sentiment %>%
-    summarise(
-      Max    = max(ave_sentiment, na.rm = TRUE),
-      Min    = min(ave_sentiment, na.rm = TRUE),
-      Median = median(ave_sentiment, na.rm = TRUE),
-      SD     = sd(ave_sentiment, na.rm = TRUE)
-    ) %>% mutate(dataset = "DTS KWIC")
-) %>%
-  pivot_longer(-dataset, names_to = "statistic", values_to = "value") %>%
-  mutate(statistic = factor(statistic, levels = c("Max", "Median", "Min", "SD")))
 
-# Grouped bar chart
-ggplot(summary_stats, aes(x = statistic, y = value, fill = dataset)) +
-  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
-  geom_text(
-    aes(label = round(value, 2),
-        vjust = ifelse(value >= 0, -0.5, 1.5)),
-    position = position_dodge(width = 0.8),
-    size = 3.5
-  ) +
-  geom_hline(yintercept = 0, color = "gray40") +
-  scale_y_continuous(expand = expansion(mult = c(0.15, 0.15))) +
-  labs(
-    title = "Sentiment Summary Statistics: All DTS vs. KWIC Subset",
-    x = NULL,
-    y = "Average sentiment score",
-    fill = NULL
-  ) +
-  theme_minimal() +
-  theme(legend.position = "top")
-```
-
-
-### TOPIC MODELING
 
 ```{r}
 #| message: false
@@ -551,13 +559,7 @@ vizDataFrame <- melt(topic_proportion_per_decade, id.vars = "decade")
 #   filter(!decade==1960)
 ```
 
-```{r}
-#enframe(): Converts a named list into a dataframe.
-topics <- enframe(topicNames, name = "number", value = "text") %>% 
-  unnest(cols = c(text)) 
-  
-topics
-```
+
 
 ```{r}
 #| message: false
@@ -634,15 +636,350 @@ topic6 <- theta2 %>%
 #| warning: false
 #| include: false
 
-# vizDataFrame <- vizDataFrame %>%
-#   mutate(category = case_when(
-#     str_detect(variable, "languag access deaf communic disabl word said user use servic") ~ "Communication Accessibility",
-#     str_detect(variable, "technolog market intellig artifici compani news busi comput financi servic") ~ "AI Trends",
-#     str_detect(variable, "deaf hear implant technolog cochlear peopl languag medic new devic") ~ "Medical Technology",
-#     str_detect(variable, "state manag unit end usa director copyright document classif language english") ~ "AI Sentiments",
-#     str_detect(variable, "said one will peopl like say year also can get") ~ "Deaf Culture",
-#     str_detect(variable, "compani million develop includ invest fund round crore technolog oper") ~ "Venture Funding",
-#     ))
+vizDataFrame <- vizDataFrame %>%
+  mutate(
+    variable = str_replace_all(
+      as.character(variable),
+      "\u00A0",
+      " "
+    ),
+    category = case_when(
+      str_detect(variable, "deaf peopl hear said can sign languag") ~ "Deaf Experiences",
+      str_detect(variable, "news research state report right unit usa") ~ "Research Reporting",
+      str_detect(variable, "end document classif cochlear language english") ~ "Technology Markets",
+      str_detect(variable, "access technolog communic develop servic compani") ~ "Communication Solutions",
+      str_detect(variable, "hear implant technolog use cochlear devic") ~ "Hearing Technology",
+      str_detect(variable, "technolog deaf devic univers health research") ~ "Inclusive Technology",
+      TRUE ~ "Unclassified"
+    )
+  )
 
 
 ```
+
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+
+topic_overall <- colMeans(theta)
+
+topic_overall_df <- data.frame(
+  topic = names(topic_overall),
+  proportion = as.numeric(topic_overall)
+) %>%
+  mutate(
+    category = c(
+      "Deaf Experiences",
+      "Research Reporting",
+      "Technology Markets",
+      "Communication Solutions",
+      "Hearing Technology",
+      "Inclusive Technology"
+    )
+  ) %>%
+  arrange(proportion)
+
+```
+
+
+
+
+::: {.center}
+## Bigrams
+:::
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+# datatable(bigram_initial,
+#           caption = "Initial Bigram Without Specified Filtering",
+#           options = list(pageLength = 10))
+```
+
+### Overall Bigram
+A bigram done on all sentences in the Deaf-Technology-Sentiment dataset. 
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+datatable(bigram_filtered,
+          caption = "Overall Bigram",
+          options = list(pageLength = 10))
+```
+
+### Deaf Focused Bigram
+A filtered bigram where only pairings with the word "deaf" or "Deaf" are present
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+datatable(deaf_bigram,
+          caption = "Bigrams with the Word Deaf in Them",
+          options = list(pageLength = 10))
+```
+
+### Keyword In Context Bigram
+This bigram is developed based on sentences from a Keyword In Context analysis
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+datatable(KWIC_bigram_filtered,
+          caption = "Bigrams focused on the KWIC sentences",
+          options = list(pageLength = 10))
+```
+
+::: {.summary-box}
+#### Summary of Bigrams
+Something somethign soemthing something
+:::
+
+
+:::{.center}
+## Sentiment Analysis
+:::
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+print(paste0("From this exercise, the most positive sentence in the DTS database was scored at ", max(DTS_sentiment$ave_sentiment), " while the most negative was scored at ", min(DTS_sentiment$ave_sentiment),". For context, the median value was ", median(DTS_sentiment$ave_sentiment), " and the standard deviation was ", sd(DTS_sentiment$ave_sentiment), "."))
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+print(paste0("From this exercise, the most positive sentence in the DTS database was scored at ", max(DTS_KWIC_sentiment$ave_sentiment), " while the most negative was scored at ", min(DTS_KWIC_sentiment$ave_sentiment),". For context, the median value was ", median(DTS_KWIC_sentiment$ave_sentiment), " and the standard deviation was ", sd(DTS_KWIC_sentiment$ave_sentiment), "."))
+        
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+summary_stats <- bind_rows(
+  DTS_sentiment %>%
+    summarise(
+      Max    = max(ave_sentiment, na.rm = TRUE),
+      Min    = min(ave_sentiment, na.rm = TRUE),
+      Median = median(ave_sentiment, na.rm = TRUE),
+      SD     = sd(ave_sentiment, na.rm = TRUE)
+    ) %>% mutate(dataset = "All DTS"),
+  DTS_KWIC_sentiment %>%
+    summarise(
+      Max    = max(ave_sentiment, na.rm = TRUE),
+      Min    = min(ave_sentiment, na.rm = TRUE),
+      Median = median(ave_sentiment, na.rm = TRUE),
+      SD     = sd(ave_sentiment, na.rm = TRUE)
+    ) %>% mutate(dataset = "DTS KWIC"),
+  DTS_non_KWIC_sentiment %>%
+    summarise(
+      Max    = max(ave_sentiment, na.rm = TRUE),
+      Min    = min(ave_sentiment, na.rm = TRUE),
+      Median = median(ave_sentiment, na.rm = TRUE),
+      SD     = sd(ave_sentiment, na.rm = TRUE)
+    ) %>% mutate(dataset = "Non-KWIC sentences")
+) %>%
+  pivot_longer(-dataset, names_to = "statistic", values_to = "value") %>%
+  mutate(statistic = factor(statistic, levels = c("Max", "Median", "Min", "SD")))
+
+# Grouped bar chart
+ggplot(summary_stats, aes(x = statistic, y = value, fill = dataset)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+  geom_text(
+    aes(label = round(value, 2),
+        vjust = ifelse(value >= 0, -0.5, 1.5)),
+    position = position_dodge(width = 0.8),
+    size = 3.5
+  ) +
+  geom_hline(yintercept = 0, color = "gray40") +
+  scale_y_continuous(expand = expansion(mult = c(0.15, 0.15))) +
+  labs(
+    title = "Sentiment Summary Statistics: All DTS vs. KWIC vs. Non-KWIC",
+    x = NULL,
+    y = "Average sentiment score",
+    fill = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+bind_rows(
+  as_tibble(DTS_sentiment) |> mutate(group = "All DTS sentences"),
+  as_tibble(DTS_KWIC_sentiment) %>% mutate(group = "KWIC sentences"),
+  as_tibble(DTS_non_KWIC_sentiment) %>% mutate(group = "Non-KWIC sentences")
+) %>%
+  ggplot(aes(group, ave_sentiment, fill = group)) +
+  geom_boxplot(show.legend = FALSE) +
+  labs(title = "Sentence Sentiment: All DTS vs. KWIC vs. Non-KWIC", x = NULL, y = "Average sentiment score") +
+  theme_minimal()
+```
+
+::: {.summary-box}
+#### Summary of Sentiment Analysis
+Something somethign soemthing something
+:::
+
+
+
+::: {.center}
+## Topic Modeling
+:::
+
+A topic modeling analysis was ran on the database and yielded these topics:
+
+- `Topic 1: Deaf Experiences`
+- `Topic 2:	Research Reporting`
+- `Topic 3: Technology Markets`
+- `Topic 4: Communication Solutions`
+- `Topic 5: Hearing Technology`
+- `Topic 6: Inclusive Technology`
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#enframe(): Converts a named list into a dataframe.
+# topics <- enframe(topicNames, name = "number", value = "text") %>% 
+#   unnest(cols = c(text)) 
+#   
+# topics
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+topic_terms <- tidy(topicModel2, matrix = "beta")
+
+topic_terms %>%
+  group_by(topic) %>%
+  slice_max(beta, n = 10) %>%
+  ungroup() %>%
+  mutate(term = reorder_within(term, beta, topic)) %>%
+  ggplot(aes(x = beta, y = term)) +
+  geom_col(fill = "#8FAF82") +
+  facet_wrap(~ topic, scales = "free_y") +
+  scale_y_reordered() +
+  labs(
+    title = "Most Probable Terms Within Each Topic",
+    x = "Term probability",
+    y = NULL
+  ) +
+  theme_minimal()
+```
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+ggplot(topic_overall_df,
+       aes(x = proportion, y = reorder(category, proportion))) +
+  geom_col(fill = "#8FAF82") +
+  geom_text(
+    aes(label = scales::percent(proportion, accuracy = 0.1)),
+    hjust = -0.1
+  ) +
+  scale_x_continuous(
+    labels = scales::percent,
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  labs(
+    title = "Distribution of Topics Across News Coverage",
+    subtitle = "Average topic proportion across all documents",
+    x = "Average topic proportion",
+    y = NULL
+  ) +
+  theme_minimal()
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-align: center
+#| fig-width: 12
+#| fig-height: 7
+#| out-width: 100%
+
+topic_over_time <- topic_proportion_per_decade %>%
+  pivot_longer(
+    cols = -decade,
+    names_to = "topic_terms",
+    values_to = "proportion"
+  ) %>%
+  mutate(
+    topic_number = match(
+      topic_terms,
+      names(topic_proportion_per_decade)[-1]
+    ),
+    topic = factor(
+      paste("Topic", topic_number),
+      levels = paste("Topic", 1:6)
+    ),
+    decade_num = as.numeric(as.character(decade))
+  ) %>%
+  filter(!is.na(decade_num))
+
+topic_over_time_plot <- ggplot(
+  topic_over_time,
+  aes(
+    x = decade_num,
+    y = proportion,
+    color = topic,
+    group = topic
+  )
+) +
+  geom_line(linewidth = 1.2) +
+  geom_point(size = 2.5) +
+  scale_y_continuous(labels = scales::percent) +
+  scale_x_continuous(
+    breaks = sort(unique(topic_over_time$decade_num))
+  ) +
+  scale_color_brewer(palette = "Dark2") +
+  labs(
+    title = "Evolution of Assistive Technology Themes in News Media",
+    x = "Decade",
+    y = "Average Topic Proportion",
+    color = "Topic"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 17
+    ),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank(),
+    plot.margin = margin(15, 20, 15, 20)
+  )
+
+topic_over_time_plot
+```
+
+
+
+::: {.summary-box}
+#### Summary of Topic Modeling
+Something somethign soemthing something
+:::
+
+
+::: {.center}
+## Conclusion
+:::
+
+Source data: <https://github.com/BenjaminInTech/CompText_JOUR389R/blob/main/docs/DTS_articles_fulltext.csv>

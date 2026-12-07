@@ -522,16 +522,35 @@ topic6 <- theta2 %>%
 ```
 
 ```{r}
+# write_csv(topic1, "topic1.csv")
+# write_csv(topic2, "topic2.csv")
+# write_csv(topic3, "topic3.csv")
+# write_csv(topic4, "topic4.csv")
+# write_csv(topic5, "topic5.csv")
+# write_csv(topic6, "topic6.csv")
+# write_csv(topics, "topics.csv")
+```
 
-# vizDataFrame <- vizDataFrame %>%
-#   mutate(category = case_when(
-#     str_detect(variable, "languag access deaf communic disabl word said user use servic") ~ "Communication Accessibility",
-#     str_detect(variable, "technolog market intellig artifici compani news busi comput financi servic") ~ "AI Trends",
-#     str_detect(variable, "deaf hear implant technolog cochlear peopl languag medic new devic") ~ "Medical Technology",
-#     str_detect(variable, "state manag unit end usa director copyright document classif language english") ~ "AI Sentiments",
-#     str_detect(variable, "said one will peopl like say year also can get") ~ "Deaf Culture",
-#     str_detect(variable, "compani million develop includ invest fund round crore technolog oper") ~ "Venture Funding",
-#     ))
+
+```{r}
+
+vizDataFrame <- vizDataFrame %>%
+  mutate(
+    variable = str_replace_all(
+      as.character(variable),
+      "\u00A0",
+      " "
+    ),
+    category = case_when(
+      str_detect(variable, "deaf peopl hear said can sign languag") ~ "Deaf Experiences",
+      str_detect(variable, "news research state report right unit usa") ~ "Research Reporting",
+      str_detect(variable, "end document classif cochlear language english") ~ "Technology Markets",
+      str_detect(variable, "access technolog communic develop servic compani") ~ "Communication Solutions",
+      str_detect(variable, "hear implant technolog use cochlear devic") ~ "Hearing Technology",
+      str_detect(variable, "technolog deaf devic univers health research") ~ "Inclusive Technology",
+      TRUE ~ "Unclassified"
+    )
+  )
 
 
 ```
