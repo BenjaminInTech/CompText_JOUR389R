@@ -5,7 +5,534 @@ date: "2026-12-02"
 output: html_document
 ---
 
-```{r}
+```{r message=FALSE, warning=FALSE, include=FALSE}
+library(tidyverse)
+library(janitor)
+library(dplyr)
+library(tidytext)
+library(sentimentr)
+library(magrittr)
+library(quanteda)
+library(readtext)
+library(ggplot2)
+library(tidyr)
+library(DT)
+library(tm)
+library(topicmodels)
+library(slam)
+library(lubridate)
+library(kableExtra)
+library(reshape2)
+```
+
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
 DTS_fulltext <- read_csv("DTS_articles_fulltext.csv")
+```
+
+### Bigrams
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+bigrams <- DTS_fulltext |> 
+  unnest_tokens(bigram, sentence, token="ngrams", n=2)
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+data(stop_words)
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+bigram_filtered <- bigrams |> 
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ") |> 
+  filter(!word1 %in% stop_words$word) |> 
+  filter(!word2 %in% stop_words$word) |> 
+  count(word1, word2, sort = TRUE)
+```
+
+```{r}
+datatable(bigram_filtered,
+          caption = "First Bigram",
+          options = list(pageLength = 10))
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+custom_stopwords <- c("publication", "publications", "date", "financial", "market", "copyright", "llc", "net", "profit", "newswire", "press", "https", "www.buysellsignals.com", "href", "_blank", "assets", "web", "au", "en", "www.cochlear.com", "authoritative", "newstex", "sector", "al", "index", "venture", "funding", "profit", "finance", "cheoy", "quote", "stock", "revenue", "doi", "reserved")
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+http_bigram <- bigram_filtered |> 
+  filter(grepl("http", word1, ignore.case = TRUE))
+
+www1_bigram <- bigram_filtered |> 
+  filter(grepl("www", word1, ignore.case = TRUE))
+
+www2_bigram <- bigram_filtered |> 
+  filter(grepl("www", word2, ignore.case = TRUE))
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+datatable(http_bigram,
+          caption = "Website Related Bigram 1",
+          options = list(pageLength = 10))
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+datatable(www1_bigram,
+          caption = "Website Related Bigram 2",
+          options = list(pageLength = 10))
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+datatable(www2_bigram,
+          caption = "Website Related Bigram 3",
+          options = list(pageLength = 10))
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+website_stopwords <- http_bigram$word2
+
+custom_stopwords <- c(website_stopwords, www1_bigram$word1, unique(http_bigram$word1), www2_bigram$word2, custom_stopwords)
+
+custom_stopwords
+```
+
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+bigram_filtered <- bigram_filtered |> 
+  filter(!word1 %in% custom_stopwords) |> 
+  filter(!word2 %in% custom_stopwords)
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+bigram_filtered <- bigram_filtered |> 
+  filter(
+    !grepl("^[0-9]+(\\.[0-9]+)?$", word1),
+    !grepl("^[0-9]+(\\.[0-9]+)?$", word2)
+  )
+```
+
+```{r}
+datatable(bigram_filtered,
+          caption = "Filtered Out Stopwords Bigram",
+          options = list(pageLength = 10))
+```
+
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+deaf_bigram <- bigram_filtered |> 
+  filter(grepl("deaf", word1, ignore.case = TRUE) | grepl("deaf", word2, ignore.case = TRUE))
+```
+
+```{r}
+datatable(deaf_bigram,
+          caption = "Bigrams with the Word Deaf in Them",
+          options = list(pageLength = 10))
+```
+
+
+
+
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+DTS_analyze <- DTS_fulltext |> 
+  filter(!is.na(sentence)) |> 
+  select(sentence, id) |> 
+  mutate(id = row_number())
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+DTS_sentiment <- DTS_analyze %>%
+  get_sentences() %>%
+  sentiment_by(by = c("id"))
+```
+
+```{r}
+
+print(paste0("From this exercise, the most positive sentence in the DTS database was scored at ", max(DTS_sentiment$ave_sentiment), " while the most negative was scored at ", min(DTS_sentiment$ave_sentiment),". For context, the median value was ", median(DTS_sentiment$ave_sentiment), " and the standard deviation was ", sd(DTS_sentiment$ave_sentiment), "."))
+        
+```
+
+
+
+
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+DTS_to_token <- DTS_fulltext |> 
+  filter(!is.na(sentence))
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+DTS_corpus <- corpus(DTS_to_token, text_field = "sentence") # build a new corpus from the texts
+head(DTS_corpus)
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+DTS_tokens <- tokens(DTS_corpus)
+```
+
+### EDIT THESE TERMS FOR MORE
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+DTS_KWIC <- kwic(DTS_tokens, phrase(c("deaf*", "artificial intelligence", "AI", "deaf sentiment", "sign", "sign language", "sentiment", "access*", "accessibility solutions", "disabilit*", "hearing", "language barrier", "RIT", "Rochester", "language development", "rylo", "disabl*", "communication", "cochlear", "language", "device*", "health*", "impair*", "assistive", "haptic", "research", "auditory", "news", "voice", "speech")), window = 50) |> as.data.frame()
+```
+
+
+
+
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+KWIC_IDs <- DTS_KWIC |> 
+  select(docname) |> 
+  mutate(id = as.numeric(sub("text", "", docname))) |> 
+  select(id) |> 
+  distinct(id, .keep_all = TRUE)
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+KWIC_to_analyze <- DTS_analyze |> 
+  filter(id %in% KWIC_IDs$id)
+```
+
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+KWIC_bigram <- KWIC_to_analyze |> 
+  unnest_tokens(bigram, sentence, token="ngrams", n=2)
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+KWIC_bigram_filtered <- KWIC_bigram |> 
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ") |> 
+  filter(!word1 %in% stop_words$word) |> 
+  filter(!word2 %in% stop_words$word) |> 
+  count(word1, word2, sort = TRUE)
+```
+
+```{r}
+datatable(KWIC_bigram_filtered,
+          caption = "Bigrams focused on the KWIC sentences",
+          options = list(pageLength = 10))
+```
+
+
+
+
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+DTS_KWIC_analyze <- KWIC_to_analyze |> 
+  filter(!is.na(sentence)) |> 
+  select(sentence, id) |> 
+  mutate(id = row_number())
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+DTS_KWIC_sentiment <- DTS_KWIC_analyze %>%
+  get_sentences() %>%
+  sentiment_by(by = c("id"))
+```
+
+```{r}
+
+print(paste0("From this exercise, the most positive sentence in the DTS database was scored at ", max(DTS_KWIC_sentiment$ave_sentiment), " while the most negative was scored at ", min(DTS_KWIC_sentiment$ave_sentiment),". For context, the median value was ", median(DTS_KWIC_sentiment$ave_sentiment), " and the standard deviation was ", sd(DTS_KWIC_sentiment$ave_sentiment), "."))
+        
+```
+
+
+
+
+
+```{r}
+summary_stats <- bind_rows(
+  DTS_sentiment %>%
+    summarise(
+      Max    = max(ave_sentiment, na.rm = TRUE),
+      Min    = min(ave_sentiment, na.rm = TRUE),
+      Median = median(ave_sentiment, na.rm = TRUE),
+      SD     = sd(ave_sentiment, na.rm = TRUE)
+    ) %>% mutate(dataset = "All DTS"),
+  DTS_KWIC_sentiment %>%
+    summarise(
+      Max    = max(ave_sentiment, na.rm = TRUE),
+      Min    = min(ave_sentiment, na.rm = TRUE),
+      Median = median(ave_sentiment, na.rm = TRUE),
+      SD     = sd(ave_sentiment, na.rm = TRUE)
+    ) %>% mutate(dataset = "DTS KWIC")
+) %>%
+  pivot_longer(-dataset, names_to = "statistic", values_to = "value") %>%
+  mutate(statistic = factor(statistic, levels = c("Max", "Median", "Min", "SD")))
+
+# Grouped bar chart
+ggplot(summary_stats, aes(x = statistic, y = value, fill = dataset)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+  geom_text(
+    aes(label = round(value, 2),
+        vjust = ifelse(value >= 0, -0.5, 1.5)),
+    position = position_dodge(width = 0.8),
+    size = 3.5
+  ) +
+  geom_hline(yintercept = 0, color = "gray40") +
+  scale_y_continuous(expand = expansion(mult = c(0.15, 0.15))) +
+  labs(
+    title = "Sentiment Summary Statistics: All DTS vs. KWIC Subset",
+    x = NULL,
+    y = "Average sentiment score",
+    fill = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+
+### TOPIC MODELING
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+DTS_fulltext <- DTS_fulltext |> 
+  mutate(year = year(published_date))
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+textdata <- DTS_fulltext %>%
+  select(filename, sentence, year) %>%
+  filter(!is.na(sentence)) %>%
+  as.data.frame() %>%
+  rename(doc_id = filename, text = sentence)
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+boilerplate_stopwords <- c(
+  "copyright", "llc", "newstex", "newswire", "https", "href", "_blank",
+  "doi", "reserved", "authoritative", "publication", "publications", "date"
+)
+
+web_stopwords <- c(
+  http_bigram$word2, http_bigram$word1,
+  www1_bigram$word1, www2_bigram$word2
+)
+
+all_stopwords <- unique(c(
+  tm::stopwords("en"),
+  tolower(boilerplate_stopwords),
+  gsub("[[:punct:]]", "", tolower(boilerplate_stopwords)),
+  tolower(web_stopwords),
+  gsub("[[:punct:]]", "", tolower(web_stopwords))
+))
+```
+
+``` {r message=FALSE, warning=FALSE, include=FALSE}
+corpus <- Corpus(DataframeSource(textdata))
+
+remove_urls <- content_transformer(function(x) {
+  x <- gsub("https?://\\S+", " ", x)
+  x <- gsub("www\\.\\S+", " ", x)
+  x
+})
+
+processedCorpus <- tm_map(corpus, content_transformer(tolower))
+processedCorpus <- tm_map(processedCorpus, remove_urls)
+processedCorpus <- tm_map(processedCorpus, removePunctuation, preserve_intra_word_dashes = TRUE)
+processedCorpus <- tm_map(processedCorpus, removeNumbers)
+processedCorpus <- tm_map(processedCorpus, removeWords, all_stopwords)
+processedCorpus <- tm_map(processedCorpus, stemDocument, language = "en")
+processedCorpus <- tm_map(processedCorpus, stripWhitespace)
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+#DTM: rows correspond to the documents in the corpus. Columns correspond to the terms in the documents. Cells correspond to the weights of the terms. (Girder)
+# compute document term matrix with terms >= minimumFrequency
+minimumFrequency <- 5
+DTM <- DocumentTermMatrix(processedCorpus, control = list(bounds = list(global = c(minimumFrequency, Inf))))
+# have a look at the number of documents and terms in the matrix
+dim(DTM)
+# due to vocabulary pruning, we have empty rows in our DTM
+# LDA does not like this. So we remove those docs from the
+# DTM and the metadata
+sel_idx <- slam::row_sums(DTM) > 0
+DTM <- DTM[sel_idx, ]
+textdata <- textdata[sel_idx, ]
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+textdata$decade <- paste0(substr(textdata$year, 0, 3), "0")
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+articles_decades <- textdata %>% 
+  distinct(doc_id, .keep_all=TRUE) %>% 
+  count(decade) %>% 
+  mutate(pct_total= (n/sum(n))) %>% 
+  mutate(pct_total= formattable::percent(pct_total)) %>% 
+  # mutate(pct_total = round(pct_total, 1)) %>% 
+  arrange(desc(decade))
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+articles_decades %>%
+  kbl(caption = "DTS Articles by Decade (n=9,589, 10/23/2024)", font_size = 30) %>%
+  kable_classic(full_width = F, html_font = "Cambria") %>% 
+  column_spec(1, bold = T, border_right = T) %>%
+  column_spec(2, width = "5em") %>% 
+  column_spec(3, width = "5em", background = "yellow") 
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+# number of topics
+K <- 6
+# set random number generator seed
+set.seed(9161)
+#Latent Dirichlet Allocation, LDA
+topicModel2 <- LDA(DTM, K, method="Gibbs", control=list(iter = 500, verbose = 25, alpha = 0.2))
+tmResult <- posterior(topicModel2)
+theta <- tmResult$topics
+beta <- tmResult$terms
+topicNames <- apply(terms(topicModel2, 10), 2, paste, collapse = " ")  # reset topicnames
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+# Step 1: Check dimensions
+n_theta <- nrow(theta)
+n_textdata <- length(textdata$decade)
+
+cat("Number of rows in theta: ", n_theta, "\n")
+cat("Number of documents in textdata: ", n_textdata, "\n")
+
+# Check if textdata contains all the documents in theta
+common_ids <- intersect(rownames(theta), textdata$doc_id) # Assuming textdata has a 'doc_id' column
+
+# Filter textdata to include only the documents present in theta
+textdata_filtered <- textdata[textdata$doc_id %in% common_ids, ]
+
+# Check dimensions after filtering
+n_textdata_filtered <- nrow(textdata_filtered)
+cat("Number of documents in filtered textdata: ", n_textdata_filtered, "\n")
+
+cat("Num in n_theta: ", n_theta, "\n")
+
+# Ensure the lengths match now
+if (n_theta != n_textdata_filtered) {
+  stop("The number of rows in 'theta' still does not match the length of 'textdata_filtered$decade'.")
+}
+
+# Align rownames of theta with filtered textdata
+theta_aligned <- theta[rownames(theta) %in% textdata_filtered$doc_id, ]
+
+# Optional: Verify the order of documents
+if (!all(rownames(theta_aligned) == textdata_filtered$doc_id)) {
+  # If the order doesn't match, reorder one to match the other
+  textdata_filtered <- textdata_filtered[match(rownames(theta_aligned), textdata_filtered$doc_id), ]
+}
+
+# Ensure they are now aligned and can be combined
+if (!all(rownames(theta_aligned) == textdata_filtered$doc_id)) {
+  stop("The document IDs still do not match. Please check the data alignment.")
+}
+
+# Step 2: Combine data
+topic_data <- data.frame(theta_aligned, decade = textdata_filtered$decade)
+
+# Step 3: Aggregate data
+topic_proportion_per_decade <- aggregate(. ~ decade, data = topic_data, FUN = mean)
+
+
+# get mean topic proportions per decade
+# topic_proportion_per_decade <- aggregate(theta, by = list(decade = textdata$decade), mean)
+# set topic names to aggregated columns
+colnames(topic_proportion_per_decade)[2:(K+1)] <- topicNames
+# reshape data frame
+vizDataFrame <- melt(topic_proportion_per_decade, id.vars = "decade")
+
+# #filter out 1960 - one article
+# vizDataFrame <- vizDataFrame %>% 
+#   filter(!decade==1960)
+```
+
+```{r}
+#enframe(): Converts a named list into a dataframe.
+topics <- enframe(topicNames, name = "number", value = "text") %>% 
+  unnest(cols = c(text)) 
+  
+topics
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+
+theta2 <- as.data.frame(theta)
+
+topic1 <- theta2 %>% 
+  rownames_to_column(var = "file") |> # putting the rownames into a new column called file
+  mutate(file = str_remove(file, "^X"),  # Remove leading 'X'
+         line = str_extract(file, "(?<=\\.txt)\\.\\d+")) |>   # Extract number after .txt
+  mutate(file = str_remove(file, "\\.\\d+$")) |> 
+  rename(topic1 = '1') |> # looking at first topic: languag access deaf communic disabl word said user use servic
+  top_n(20, topic1) |> 
+  arrange(desc(topic1)) |>  
+  select(file, line, topic1) 
+
+topic2 <- theta2 %>% 
+  rownames_to_column(var = "file") |> # putting the rownames into a new column called file
+  mutate(file = str_remove(file, "^X"),  # Remove leading 'X'
+         line = str_extract(file, "(?<=\\.txt)\\.\\d+")) |>   # Extract number after .txt
+  mutate(file = str_remove(file, "\\.\\d+$")) |> 
+  rename(topic2 = '2') |> # looking at second topic: technolog market intellig artifici compani news busi comput financi servic
+  top_n(20, topic2) |> 
+  arrange(desc(topic2)) |>  
+  select(file, line, topic2) 
+
+topic3 <- theta2 %>% 
+  rownames_to_column(var = "file") |> # putting the rownames into a new column called file
+  mutate(file = str_remove(file, "^X"),  # Remove leading 'X'
+         line = str_extract(file, "(?<=\\.txt)\\.\\d+")) |>   # Extract number after .txt
+  mutate(file = str_remove(file, "\\.\\d+$")) |> 
+  rename(topic3 = '3') |> # looking at third topic: deaf hear implant technolog cochlear peopl languag medic new devic
+  top_n(20, topic3) |> 
+  arrange(desc(topic3)) |>  
+  select(file, line, topic3) 
+
+topic4 <- theta2 %>% 
+  rownames_to_column(var = "file") |> # putting the rownames into a new column called file
+  mutate(file = str_remove(file, "^X"),  # Remove leading 'X'
+         line = str_extract(file, "(?<=\\.txt)\\.\\d+")) |>   # Extract number after .txt
+  mutate(file = str_remove(file, "\\.\\d+$")) |> 
+  rename(topic4 = '4') |> # looking at fourth topic: state manag unit end usa director copyright document classif language english
+  top_n(20, topic4) |> 
+  arrange(desc(topic4)) |>  
+  select(file, line, topic4)
+
+topic5 <- theta2 %>% 
+  rownames_to_column(var = "file") |> # putting the rownames into a new column called file
+  mutate(file = str_remove(file, "^X"),  # Remove leading 'X'
+         line = str_extract(file, "(?<=\\.txt)\\.\\d+")) |>   # Extract number after .txt
+  mutate(file = str_remove(file, "\\.\\d+$")) |> 
+  rename(topic5 = '5') |> # looking at fifth topic: said one will peopl like say year also can get
+  top_n(20, topic5) |> 
+  arrange(desc(topic5)) |>  
+  select(file, line, topic5)
+
+topic6 <- theta2 %>% 
+  rownames_to_column(var = "file") |> # putting the rownames into a new column called file
+  mutate(file = str_remove(file, "^X"),  # Remove leading 'X'
+         line = str_extract(file, "(?<=\\.txt)\\.\\d+")) |>   # Extract number after .txt
+  mutate(file = str_remove(file, "\\.\\d+$")) |> 
+  rename(topic6 = '6') |> # looking at sixth topic: compani million develop includ invest fund round crore technolog oper
+  top_n(20, topic6) |> 
+  arrange(desc(topic6)) |>  
+  select(file, line, topic6) 
+
+
+```
+
+```{r}
+
+# vizDataFrame <- vizDataFrame %>%
+#   mutate(category = case_when(
+#     str_detect(variable, "languag access deaf communic disabl word said user use servic") ~ "Communication Accessibility",
+#     str_detect(variable, "technolog market intellig artifici compani news busi comput financi servic") ~ "AI Trends",
+#     str_detect(variable, "deaf hear implant technolog cochlear peopl languag medic new devic") ~ "Medical Technology",
+#     str_detect(variable, "state manag unit end usa director copyright document classif language english") ~ "AI Sentiments",
+#     str_detect(variable, "said one will peopl like say year also can get") ~ "Deaf Culture",
+#     str_detect(variable, "compani million develop includ invest fund round crore technolog oper") ~ "Venture Funding",
+#     ))
+
+
 ```
 

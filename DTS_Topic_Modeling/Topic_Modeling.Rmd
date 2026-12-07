@@ -38,8 +38,7 @@ library(dplyr)
 
 ```
 
-### Importing Data
-### LB stands for Less_Bloat
+
 
 ```{r}
 DTS_fulltext <- read_csv("DTS_articles_fulltext.csv")
@@ -48,15 +47,12 @@ DTS_fulltext_LB <- DTS_fulltext %>%
   filter(!grepl("M13|WNDRCO", filename))
 ```
 
-### Validating data
+
 ```{r}
 DTS_LB_id <- DTS_fulltext_LB |> 
   distinct(id) |> 
   filter(!is.na(id))
 ```
-
-
-### Converting published_date to year
 
 ```{r}
 DTS_fulltext <- DTS_fulltext |> 
