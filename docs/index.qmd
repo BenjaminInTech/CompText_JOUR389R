@@ -52,9 +52,9 @@ format:
 </style>
 ```
 
-<div style="text-align: center;">
+::: {.center}
 # Perspectives and Portrayal of Assistive Technologies for d/Deaf/hard-of-hearing people in News Media
-</div>
+:::
 
 ::: {style="font-size: 0.85em;"}
 d/Deaf and Hard-of-Hearing people have long been outcast from society due to varying factors such as communication barriers. With the recent societal boom in technological innovation, assistive technologies have begun to show up and intend to uplift those who struggle from disability.
@@ -72,7 +72,13 @@ The search terms used to find the articles in NexisUni are as follows:
 - `(deaf OR "hearing impaired") W/50 (technology OR technolog* OR innovation OR "assistive technology") W/50 (opinion* OR perception* OR attitude* OR sentiment* OR reaction*) AND NOT "tone-deaf"`
 :::
 
+::: {.center}
+## Research Questions
+:::
 
+RQ1: How does news media portray assistive technologies built for Deaf and Hard-of-hearing people and the perspectives surrounding them?
+
+RQ2: How does news articles portray the effectiveness of assistive technologies in uplifting equitable solutions?
 
 ```{r}
 #| message: false
