@@ -1063,5 +1063,5 @@ It is important to remember the queries used to find these articles. These artic
 
 Source data: <https://github.com/BenjaminInTech/CompText_JOUR389R/blob/main/docs/DTS_articles_fulltext.csv>
 
-*AI assistance (Claude, Anthropic) was used for code troubleshooting**
+**AI assistance (Claude, Anthropic) was used for code troubleshooting**
 :::
