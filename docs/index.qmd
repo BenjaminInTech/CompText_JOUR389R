@@ -79,21 +79,22 @@ format:
 ```
 
 ::: center
-# Perspectives and Portrayal of Assistive Technologies for d/Deaf/hard-of-hearing people in News Media
+# Perspectives and Portrayal of Assistive Technologies for Deaf, deaf, and Hard-of-Hearing People in News Media
 :::
 
 ::: {style="font-size: 0.85em;"}
-d/Deaf and Hard-of-Hearing people have long been outcast from society due to varying factors such as communication barriers. With the recent societal boom in technological innovation, assistive technologies have begun to show up and intend to uplift those who struggle from disability.
+Deaf and Hard-of-Hearing people have long been outcast from society due to varying factors such as communication barriers. With the recent societal boom in technological innovation, assistive technologies have begun to show up and intend to uplift those who struggle from disability.
 
 The field of technology continues to innovate new methods of communication and accessibility. It is important to see how these developments are represented in news media. Technologies such as automated captioning, sign-language recognition, and artificial intelligence have incredible potential to break down communication barriers. But their effectiveness and accessibility may vary depending on the needs and experiences of users.
 
 This project examines how news articles portray these technologies, focusing on the language used to describe their benefits, limitations, and overall effectiveness. It investigates whether news coverage emphasizes the importance of technological advancements in assistive technology while acknowledging the why behind equitable solutions.
 
-The dataset comprises 210 unique news articles collected from NexisUni. The publication dates range from October 13th, 1983 to November 26th, 2026.
+The dataset comprises 210 unique news articles collected from NexisUni. The publication dates range from October 13, 1983 to November 26, 2026.
 
 The search terms used to find the articles in NexisUni are as follows:
 
 - `Deaf AND Sentiment AND Technology`
+ - This search searches for any article where the words Deaf, Sentiment, and Technology are present
 - `Deaf /50 sentiment /50 tech*`
 - `(deaf OR "hearing impaired") W/50 (technology OR technolog* OR innovation OR "assistive technology") W/50 (opinion* OR perception* OR attitude* OR sentiment* OR reaction*) AND NOT "tone-deaf"`
 :::
@@ -102,7 +103,7 @@ The search terms used to find the articles in NexisUni are as follows:
 ## Research Questions
 :::
 
-RQ1: How does news media portray assistive technologies built for Deaf and Hard-of-hearing people and the perspectives surrounding them?
+RQ1: How does news media portray assistive technologies built for Deaf and Hard-of-Hearing people and the perspectives surrounding them?
 
 RQ2: How do news articles portray the effectiveness of assistive technologies in uplifting equitable solutions?
 
@@ -114,8 +115,9 @@ RQ2: How do news articles portray the effectiveness of assistive technologies in
 **Important Terminology.** 
 
 - *Deaf* (capital D) refers to people with limited or no hearing who identify with the Deaf community, its culture, history, and signed language. 
-- *deaf* (lowercase) refers to the physical condition of limited or no hearing, without implying a cultural connection. 
-- *Hard-of-hearing* refers to partial hearing loss, from mild to moderate.
+- *deaf* (lowercase d) refers to the physical condition of limited or no hearing, without implying a cultural connection. 
+- *Hard-of-Hearing* refers to partial hearing loss, from mild to moderate.
+- *d/Deaf* is an inclusive term referring to both Deaf and deaf individuals, focusing on the physical condition of hearing loss. Referring to a person as d/Deaf avoids assuming cultural identity.
 
 #### RQ1: How does news media portray assistive technologies and the perspectives surrounding them?
 
@@ -792,7 +794,7 @@ Three Bigrams were created to showcase different aspects of the database. An ove
 
 For quick reference, the choice of keywords used for the Keyword In Context Analysis were informed by sifting through the overall bigram and deaf bigram.
 
-Findings show a large focus on "fixing" deafness, where pairings such as "hearing aids" and "cochlear implants" are first and third most frequent. There is consideration for Deaf identity though, where sign language is the second most frequent. These three word pairings also reveal an overarching theme among all articles: news portrayal of assistive technologies for d/Deaf/hard-of-hearing people usually focuses on methods of communication.
+Findings show a large focus on "fixing" deafness, where pairings such as "hearing aids" and "cochlear implants" are first and third most frequent. There is consideration for Deaf identity though, where sign language is the second most frequent. These three word pairings also reveal an overarching theme among all articles: news portrayal of assistive technologies for d/Deaf/Hard-of-Hearing people usually focuses on methods of communication.
 
 Together, these patterns suggest that the news media coverage in the world of technology leans toward naming tools and conditions more than Deaf people's culture.
 :::
@@ -895,7 +897,7 @@ bind_rows(
 
 Sentiment Analysis was, like bigrams, ran on 3 dataframes. The entire database, the sentences returned by Keyword In Context Analysis, and all sentences in the database that are not in the Keyword In Context dataframe. Thus the latter two dataframes are mutually exclusive.
 
-We can see that the Keyword In Context Analysis  contined both the most postitive and negative scoring sentences. With that being said, the median was higher than both the whole database and the not in Keyword In Context dataframe. This suggests that the Keyword In Context sentences were slightly more positive overall. This indicates that news media spoke a little more positively when it came to the intersection of technology and d/Deaf/hard-of-hearing people.
+We can see that the Keyword In Context Analysis  contined both the most postitive and negative scoring sentences. With that being said, the median was higher than both the whole database and the not in Keyword In Context dataframe. This suggests that the Keyword In Context sentences were slightly more positive overall. This indicates that news media spoke a little more positively when it came to the intersection of technology and d/Deaf/Hard-of-Hearing people.
 :::
 
 ::: center
@@ -1055,7 +1057,7 @@ Topic modeling found six themes, which were labeled based on analyzing the docum
 ::: {style="font-size: 0.85em;"}
 It is important to remember the queries used to find these articles. These articles were chosen to be centered around technology, so the large focus on technology over culture shouldn't be surprising. However, assistive technology develop should consider Deaf culture, perspectives, and most of all equity through consideration. So these themes do need to show up still.
 
-**RQ1: How does news media portray assistive technologies built for Deaf and Hard-of-hearing people and the perspectives surrounding them?** Hearing aids, cochlear implants, medical devices, artificial intelligence, and sign language are among the most common word pairings, and most of the topic model's themes are organized around products, research, and markets. Language about hearing loss and impairment is also prominent, while deaf community and especially deaf culture appear far less often than deaf people or deaf children. The tone is mildly positive: the median sentence score is 0 across all sentences and about 0.11 in the keyword subset, with the strongest positive and negative sentences both falling inside that subset. In short, news media portrays these technologies as useful tools in a mostly neutral to slightly upbeat voice, without much focus on Deaf culture and identity.
+**RQ1: How does news media portray assistive technologies built for Deaf and Hard-of-Hearing people and the perspectives surrounding them?** Hearing aids, cochlear implants, medical devices, artificial intelligence, and sign language are among the most common word pairings, and most of the topic model's themes are organized around products, research, and markets. Language about hearing loss and impairment is also prominent, while deaf community and especially deaf culture appear far less often than deaf people or deaf children. The tone is mildly positive: the median sentence score is 0 across all sentences and about 0.11 in the keyword subset, with the strongest positive and negative sentences both falling inside that subset. In short, news media portrays these technologies as useful tools in a mostly neutral to slightly upbeat voice, without much focus on Deaf culture and identity.
 
 **RQ2: How do news articles portray the effectiveness of assistive technologies in uplifting equitable solutions?** Coverage emphasizes what technologies are and what they offer, and the mildly positive tone fits that pattern. Pairings about equity or access are not among the most frequent, and only two of the six topics, Deaf Experiences and Inclusive Technology, center on people and inclusion rather than products, research, or business. This suggests that equitable solutions are not the main lens through which these technologies are covered, more focusing on the future potential and growth of these technologies.
 
