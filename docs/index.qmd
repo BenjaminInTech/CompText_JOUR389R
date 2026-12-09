@@ -89,7 +89,7 @@ The field of technology continues to innovate new methods of communication and a
 
 This project examines how news articles portray these technologies, focusing on the language used to describe their benefits, limitations, and overall effectiveness. It investigates whether news coverage emphasizes the importance of technological advancements in assistive technology while acknowledging the why behind equitable solutions.
 
-The dataset comprises 210 unique news articles collected from NexisUni. The publication dates range from October 13, 1983 to November 26, 2026.
+The dataset comprises 205 unique news articles collected from NexisUni. The publication dates range from October 13, 1983 to November 26, 2026.
 
 The search terms used to find the articles in NexisUni are as follows:
 
@@ -178,6 +178,9 @@ DTS_fulltext <- read_csv("DTS_articles_fulltext.csv")
 ```
 
 ```{r}
+#| message: false
+#| warning: false
+#| include: false
 meta_pattern <- "^(Length|Body|Classification|Language|Publication-Type|Subject|Industry|Geographic|Load-Date|End of Document|Document-Type|Byline|Copyright)"
 DTS_fulltext <- DTS_fulltext |>
   filter(!is.na(sentence), !str_detect(sentence, regex(meta_pattern, ignore_case = TRUE)))
@@ -692,12 +695,12 @@ vizDataFrame <- vizDataFrame %>%
       " "
     ),
     category = case_when(
-      str_detect(variable, "deaf peopl hear said can sign languag") ~ "Deaf Experiences",
-      str_detect(variable, "news research state report right unit usa") ~ "Research Reporting",
-      str_detect(variable, "end document classif cochlear language english") ~ "Technology Markets",
-      str_detect(variable, "access technolog communic develop servic compani") ~ "Communication Solutions",
-      str_detect(variable, "hear implant technolog use cochlear devic") ~ "Hearing Technology",
-      str_detect(variable, "technolog deaf devic univers health research") ~ "Inclusive Technology",
+      str_detect(variable, "hear technolog devic use assist access aid peopl communic impair") ~ "Communication Tools",
+      str_detect(variable, "hear studi use deaf skill stem disabl speech differ research") ~ "Deafness Research",
+      str_detect(variable, "compani technolog interpret servic develop market platform polic access manag") ~ "Technology Markets",
+      str_detect(variable, "deaf peopl said can like one sign languag say work") ~ "Deaf Experiences",
+      str_detect(variable, "news implant research cochlear technolog report univers journal medic deaf") ~ "Hearing Technology",
+      str_detect(variable, "deaf educ technolog student univers access experi develop research music") ~ "Inclusive Technology",
       TRUE ~ "Unclassified"
     )
   )
@@ -718,10 +721,10 @@ topic_overall_df <- data.frame(
 ) %>%
   mutate(
     category = c(
-      "Deaf Experiences",
-      "Research Reporting",
+      "Communication Tools",
+      "Deafness Research",
       "Technology Markets",
-      "Communication Solutions",
+      "Deaf Experiences",
       "Hearing Technology",
       "Inclusive Technology"
     )
@@ -925,10 +928,18 @@ A topic modeling analysis was ran on the database and yielded these topics:
 #| message: false
 #| warning: false
 #enframe(): Converts a named list into a dataframe.
-# topics <- enframe(topicNames, name = "number", value = "text") %>% 
-#   unnest(cols = c(text)) 
-#   
-# topics
+ # topics <- enframe(topicNames, name = "number", value = "text") %>% 
+ #   unnest(cols = c(text)) 
+ #   
+ # topics
+ # 
+ # write_csv(topics, "topics.csv")
+ # write_csv(topic1, "topic1.csv")
+ # write_csv(topic2, "topic2.csv")
+ # write_csv(topic3, "topic3.csv")
+ # write_csv(topic4, "topic4.csv")
+ # write_csv(topic5, "topic5.csv")
+ # write_csv(topic6, "topic6.csv")
 ```
 
 ```{r}
