@@ -429,6 +429,14 @@ KWIC_bigram_filtered <- KWIC_bigram_filtered |>
   filter(!word1 %in% custom_stopwords, !word2 %in% custom_stopwords,
          !grepl("^[0-9]+(\\.[0-9]+)?$", word1),
          !grepl("^[0-9]+(\\.[0-9]+)?$", word2))
+
+KWIC_bigram_filtered <- KWIC_bigram_filtered |>
+  mutate(across(c(word1, word2), ~ recode(.x,
+    "implants" = "implant", "aids" = "aid", "impairments" = "impairment",
+    "technologies" = "technology", "devices" = "device"))) |>
+  group_by(word1, word2) |>
+  summarise(n = sum(n), .groups = "drop") |>
+  arrange(desc(n))
 ```
 
 
@@ -874,8 +882,8 @@ datatable(KWIC_bigram_filtered,
 ::: findings-box
 ##### Initial Findings
 
-- Our most common word pairing is "sign language"
-- There is a much more diverse blend of technology and Deaf identity
+- Our top 10 most common pairings are the same
+- This validates that the most common pairings in the database are related to the assistive technology topic
 :::
 
 ::: summary-box
@@ -885,9 +893,9 @@ Three Bigrams were created to showcase different aspects of the database. An ove
 
 Findings show a overall focus on "fixing" deafness, where pairings such as "cochlear implants" and "hearing aids" are first and third most frequent in the overall bigram. There is consideration for Deaf identity though, where sign language is the second most frequent. These three word pairings also reveal an overarching theme among all articles: news portrayal of assistive technologies for d/Deaf/hard-of-hearing people usually focuses on methods of communication.
 
-The Keyword In Context bigram revealed that sentences focused on our overarching topic are more diverse in their results. Our most common word pairing is "sign language" at 252 instances, further pointing towards the inclusivity of Deafness. 
+The Deaf bigram revealed that sentences focused on deafness are much more hidden, pointing towards the inclusivity of Deafness being less considered. 
 
-Together, these patterns suggest that the news media coverage in the world of technology leans toward naming tools and conditions more than Deaf people's culture. The overall bigram suggests the focus on tools and conditions, while the deaf bigram and the Keyword In Context bigram reveal that Deafness is a buried part of the overall bigram. 
+Together, these patterns suggest that the news media coverage in the world of technology leans toward naming tools and conditions more than Deaf people's culture. The overall bigram and Keyword In Context bigram suggest the focus on tools and conditions, while the deaf bigram reveal that Deafness is a buried part of the overall bigram. 
 :::
 
 ::: center
