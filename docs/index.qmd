@@ -178,6 +178,13 @@ DTS_fulltext <- read_csv("DTS_articles_fulltext.csv")
 ```
 
 ```{r}
+meta_pattern <- "^(Length|Body|Classification|Language|Publication-Type|Subject|Industry|Geographic|Load-Date|End of Document|Document-Type|Byline|Copyright)"
+DTS_fulltext <- DTS_fulltext |>
+  filter(!is.na(sentence), !str_detect(sentence, regex(meta_pattern, ignore_case = TRUE)))
+```
+
+
+```{r}
 #| message: false
 #| warning: false
 #| include: false
