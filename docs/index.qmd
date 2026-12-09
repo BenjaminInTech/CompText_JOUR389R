@@ -1,7 +1,7 @@
 ---
 title: "JOUR389R Final Project"
 author: "Benji Leung"
-date: "12/6/2026"
+date: "12/9/2026"
 format:
   html:
     theme: cosmo
@@ -37,13 +37,25 @@ format:
 
   /* Summary boxes */
   .summary-box {
-    background-color: #F0F5EC;      /* very light sage */
+    background-color: #F0F5EC;
     color: #2F3A2F;
     padding: 12px 18px;
     margin: 18px 0;
     border-radius: 6px;
   }
   .summary-box h4 {
+    margin-top: 0;
+    color: #4F6B43;
+  }
+  
+  .findings-box {
+    background-color: #E7F2DA;
+    color: #2F3A2F;
+    padding: 12px 18px;
+    margin: 18px 0;
+    border-radius: 6px;
+  }
+  .findings-box h5 {
     margin-top: 0;
     color: #4F6B43;
   }
@@ -79,33 +91,38 @@ format:
 ```
 
 ::: center
-# Perspectives and Portrayal of Assistive Technologies for Deaf, deaf, and Hard-of-Hearing People in News Media
+# Perspectives and Portrayal of Assistive Technologies for Deaf, deaf, and hard-of-hearing People in News Media
 :::
 
 ::: {style="font-size: 0.85em;"}
-Deaf and Hard-of-Hearing people have long been outcast from society due to varying factors such as communication barriers. With the recent societal boom in technological innovation, assistive technologies have begun to show up and intend to uplift those who struggle from disability.
+With the recent societal boom in technological innovation, assistive technologies for deaf and hard-of-hearing people have begun to show up and intend to uplift them. The field of technology continues to innovate new methods of communication and accessibility. It is important to see how these developments are represented in news media. Technologies such as automated captioning, sign-language recognition, and artificial intelligence have incredible potential to break down communication barriers. But their effectiveness and accessibility may vary depending on the needs and experiences of users.
 
-The field of technology continues to innovate new methods of communication and accessibility. It is important to see how these developments are represented in news media. Technologies such as automated captioning, sign-language recognition, and artificial intelligence have incredible potential to break down communication barriers. But their effectiveness and accessibility may vary depending on the needs and experiences of users.
+For some background, deaf and hard-of-hearing populations have historically faced barriers to accessibility, communication, and representation, including within the development of technologies intended to support them. As technological innovation continues to advance, assistive technologies such as automated captioning, speech recognition, cochlear implants, and sign-language recognition have increasingly been developed and promoted as solutions to these barriers. However, technological advancement does not inherently guarantee equitable or inclusive outcomes. When deaf and hard-of-hearing individuals are excluded from the processes of conceptualizing, designing, and evaluating these technologies, important considerations such as Deaf culture, linguistic identity, lived experiences, and individual accessibility needs risk being overlooked. There is an important distinction between developing technology *for* a population and developing technology *with* that population.
 
-This project examines how news articles portray these technologies, focusing on the language used to describe their benefits, limitations, and overall effectiveness. It investigates whether news coverage emphasizes the importance of technological advancements in assistive technology while acknowledging the why behind equitable solutions.
+This project examines how news articles portray these technologies, focusing on the language used to describe their benefits, limitations, and overall effectiveness. It investigates whether news coverage emphasizes the importance of technological advancements in assistive technology while acknowledging the cultural, social, and equitable considerations that affect deaf and hard-of-hearing individuals. Ultimately, this analysis asks whether the conversation surrounding assistive technology gives sufficient consideration to the people it is intended to benefit, including their identities, experiences, and involvement in shaping the technologies that affect their lives.
 
-The dataset comprises 205 unique news articles collected from NexisUni. The publication dates range from October 13, 1983 to November 26, 2026.
+The dataset comprises 205 unique news articles collected from NexisUni using case insensitive searching. The publication dates range from October 13, 1983 to November 26, 2026. 182 out of the 205 articles are from the 2020s.
 
 The search terms used to find the articles in NexisUni are as follows:
 
 - `Deaf AND Sentiment AND Technology`
- - This search searches for any article where the words Deaf, Sentiment, and Technology are present
+  - This search searches for any article where the terms Deaf, Sentiment, and Technology are present
 - `Deaf /50 sentiment /50 tech*`
+  - This search searches for any article where the terms Deaf and sentiment are within 50 words of each other, and sentiment and tech* are within 50 words of each other
 - `(deaf OR "hearing impaired") W/50 (technology OR technolog* OR innovation OR "assistive technology") W/50 (opinion* OR perception* OR attitude* OR sentiment* OR reaction*) AND NOT "tone-deaf"`
+  - This search searches for any instance of:
+    - "deaf" or "hearing impaired" within 50 words of any instance of "technology", "technolog*", "innovation", or "assistive technology"
+    - "technology", "technolog*", "innovation", or "assistive technology" within 50 words of "opinion*", "perception*", "attitude*", "sentiment*", "reaction*"
+  - The search also blocks any flags of "deaf" that are actually "tone-deaf"
 :::
 
 ::: center
 ## Research Questions
 :::
 
-RQ1: How does news media portray assistive technologies built for Deaf and Hard-of-Hearing people and the perspectives surrounding them?
+RQ1: How does news media portray assistive technologies built for Deaf and hard-of-hearing people and the perspectives surrounding them?
 
-RQ2: How do news articles portray the effectiveness of assistive technologies in uplifting equitable solutions?
+RQ2: How do news articles portray the effectiveness of assistive technologies in both functionality and inclusivity?
 
 
 ::: {.center}
@@ -116,7 +133,7 @@ RQ2: How do news articles portray the effectiveness of assistive technologies in
 
 - *Deaf* (capital D) refers to people with limited or no hearing who identify with the Deaf community, its culture, history, and signed language. 
 - *deaf* (lowercase d) refers to the physical condition of limited or no hearing, without implying a cultural connection. 
-- *Hard-of-Hearing* refers to partial hearing loss, from mild to moderate.
+- *hard-of-hearing* refers to partial hearing loss, from mild to moderate.
 - *d/Deaf* is an inclusive term referring to both Deaf and deaf individuals, focusing on the physical condition of hearing loss. Referring to a person as d/Deaf avoids assuming cultural identity.
 
 #### RQ1: How does news media portray assistive technologies and the perspectives surrounding them?
@@ -132,7 +149,7 @@ RQ2: How do news articles portray the effectiveness of assistive technologies in
 | Medical-deficit framing | Deafness described as a loss, impairment, or condition to be treated or fixed | hearing loss, hearing impaired, impairment, cure, restore, fix, treatment, deficit, disorder, profoundly deaf |
 
 
-#### RQ2: How do news articles portray the effectiveness of assistive technologies in uplifting equitable solutions?
+#### RQ2: How do news articles portray the effectiveness of assistive technologies in both functionality and inclusivity?
 
 | Code | What counts | Indicator terms |
 |-------------|------------------------------|------------------------------|
@@ -220,7 +237,7 @@ bigram_initial <- bigram_filtered
 #| message: false
 #| warning: false
 #| include: false
-custom_stopwords <- c("publication", "publications", "date", "financial", "market", "copyright", "llc", "net", "profit", "newswire", "press", "https", "www.buysellsignals.com", "href", "_blank", "assets", "web", "au", "en", "www.cochlear.com", "authoritative", "newstex", "sector", "al", "index", "venture", "funding", "profit", "finance", "cheoy", "quote", "stock", "revenue", "doi", "reserved")
+custom_stopwords <- c("publication", "publications", "date", "financial", "market", "copyright", "llc", "net", "profit", "newswire", "press", "https", "www.buysellsignals.com", "href", "_blank", "assets", "web", "au", "en", "www.cochlear.com", "authoritative", "newstex", "sector", "al", "index", "venture", "funding", "profit", "finance", "cheoy", "quote", "stock", "revenue", "doi", "reserved", "real", "degree")
 ```
 
 ```{r}
@@ -293,6 +310,19 @@ bigram_filtered <- bigram_filtered |>
     !grepl("^[0-9]+(\\.[0-9]+)?$", word1),
     !grepl("^[0-9]+(\\.[0-9]+)?$", word2)
   )
+```
+
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+bigram_filtered <- bigram_filtered |>
+  mutate(across(c(word1, word2), ~ recode(.x,
+    "implants" = "implant", "aids" = "aid", "impairments" = "impairment",
+    "technologies" = "technology", "devices" = "device"))) |>
+  group_by(word1, word2) |>
+  summarise(n = sum(n), .groups = "drop") |>
+  arrange(desc(n))
 ```
 
 ```{r}
@@ -390,6 +420,17 @@ KWIC_bigram_filtered <- KWIC_bigram |>
   filter(!word2 %in% stop_words$word) |> 
   count(word1, word2, sort = TRUE)
 ```
+
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+KWIC_bigram_filtered <- KWIC_bigram_filtered |>
+  filter(!word1 %in% custom_stopwords, !word2 %in% custom_stopwords,
+         !grepl("^[0-9]+(\\.[0-9]+)?$", word1),
+         !grepl("^[0-9]+(\\.[0-9]+)?$", word2))
+```
+
 
 ```{r}
 #| message: false
@@ -734,6 +775,26 @@ topic_overall_df <- data.frame(
 ```
 
 ::: center
+## Keyword In Context
+:::
+
+::: summary-box
+#### Explaining the Purpose of Keyword In Context Analysis
+Keyword In Context analysis was used in this project to find sentences that related to the overarching topic of perspectives/portrayals of assistive technologies for d/Deaf/hard-of-hearing people. 
+
+The keywords are as follows: "deaf*", "artificial intelligence", "AI", "deaf sentiment", "sign", "sign language", "sentiment", "access*", "accessibility solutions", "disabilit*", "hearing", "language barrier", "RIT", "Rochester", "language development", "rylo", "disabl*", "communication", "cochlear", "language", "device*", "health*", "impair*", "assistive", "haptic", "research", "auditory", "news", "voice", "speech"
+
+These keyword choices have been developed over the semester, primarily informed by bigram analysis. Generally the keywords make sense, but there are a few standoffish such as "RIT", "Rochester", "rylo", and "haptic". Short descriptions of why they were chosen are as follows:
+
+- RIT: RIT stands for the Rochester Institute of Technology, a university based in Rochester, New York. RIT is a hotspot for assistive technology innovation as a sizeable chunk of their student body is deaf when compared to other hearing-centric universities.
+- Rochester: Same reason as RIT, this is a keyword to find instances of when Rochester Institute of Technology is not abbreviated to RIT
+- rylo: Rylo is a startup that has recently garnered much attention for it's sign language technologies, ranging from captioning to sign language to text functionality
+- haptic: This word shows up in multiple articles in reference to technologies that stimulate touch and motion, with applications to d/Deaf and hard-of-hearing individuals being able to "feel" sound
+  
+The sentences returned by Keyword In Context analysis are further used in bigrams analysis and sentiment analysis. We do this to analyze how the sentences focused on the overarching topic compare to results from on different sets of sentences. 
+:::
+
+::: center
 ## Bigrams
 :::
 
@@ -763,9 +824,16 @@ datatable(bigram_filtered,
           options = list(pageLength = 10))
 ```
 
+::: findings-box
+##### Initial Findings
+
+- The top 3 pairings in order, "cochlear implant", "sign language", and "hearing aid" shows a theme of "fixing" deafness over embracing deafness
+- "cochlear implant" at 334 words while "sign language", the runner up, being at 252 words is representative of our hearing-centric society
+:::
+
 ### Deaf Focused Bigram
 
-A filtered bigram where only pairings with the word "deaf" or "Deaf" are present
+A filtered bigram where only pairings with the word deaf are present
 
 ```{r}
 #| echo: false
@@ -779,6 +847,12 @@ datatable(deaf_bigram,
           caption = "Bigrams with the Word Deaf in Them",
           options = list(pageLength = 10))
 ```
+
+::: findings-box
+##### Initial Finding
+
+Pairings with the word deaf in them tend to be about people and/or community/identity
+:::
 
 ### Keyword In Context Bigram
 
@@ -797,16 +871,23 @@ datatable(KWIC_bigram_filtered,
           options = list(pageLength = 10))
 ```
 
+::: findings-box
+##### Initial Findings
+
+- Our most common word pairing is "sign language"
+- There is a much more diverse blend of technology and Deaf identity
+:::
+
 ::: summary-box
 #### Summary of Bigrams
 
-Three Bigrams were created to showcase different aspects of the database. An overall bigram, a bigram containings pairings that had "deaf" or "Deaf" in them, and a bigram developed from a Keyword In Context Analysis.
+Three Bigrams were created to showcase different aspects of the database. An overall bigram, a bigram containings pairings that had "deaf" or "Deaf" in them, and a bigram developed from a Keyword In Context Analysis. These bigrams aim to answer the inclusivity part of RQ2 and give insights for RQ1.
 
-For quick reference, the choice of keywords used for the Keyword In Context Analysis were informed by sifting through the overall bigram and deaf bigram.
+Findings show a overall focus on "fixing" deafness, where pairings such as "cochlear implants" and "hearing aids" are first and third most frequent in the overall bigram. There is consideration for Deaf identity though, where sign language is the second most frequent. These three word pairings also reveal an overarching theme among all articles: news portrayal of assistive technologies for d/Deaf/hard-of-hearing people usually focuses on methods of communication.
 
-Findings show a large focus on "fixing" deafness, where pairings such as "hearing aids" and "cochlear implants" are first and third most frequent. There is consideration for Deaf identity though, where sign language is the second most frequent. These three word pairings also reveal an overarching theme among all articles: news portrayal of assistive technologies for d/Deaf/Hard-of-Hearing people usually focuses on methods of communication.
+The Keyword In Context bigram revealed that sentences focused on our overarching topic are more diverse in their results. Our most common word pairing is "sign language" at 252 instances, further pointing towards the inclusivity of Deafness. 
 
-Together, these patterns suggest that the news media coverage in the world of technology leans toward naming tools and conditions more than Deaf people's culture.
+Together, these patterns suggest that the news media coverage in the world of technology leans toward naming tools and conditions more than Deaf people's culture. The overall bigram suggests the focus on tools and conditions, while the deaf bigram and the Keyword In Context bigram reveal that Deafness is a buried part of the overall bigram. 
 :::
 
 ::: center
@@ -843,21 +924,21 @@ summary_stats <- bind_rows(
       Min    = min(ave_sentiment, na.rm = TRUE),
       Median = median(ave_sentiment, na.rm = TRUE),
       SD     = sd(ave_sentiment, na.rm = TRUE)
-    ) %>% mutate(dataset = "All DTS"),
+    ) %>% mutate(dataset = "All Sentences"),
   DTS_KWIC_sentiment %>%
     summarise(
       Max    = max(ave_sentiment, na.rm = TRUE),
       Min    = min(ave_sentiment, na.rm = TRUE),
       Median = median(ave_sentiment, na.rm = TRUE),
       SD     = sd(ave_sentiment, na.rm = TRUE)
-    ) %>% mutate(dataset = "DTS KWIC"),
+    ) %>% mutate(dataset = "Keyword In Context"),
   DTS_non_KWIC_sentiment %>%
     summarise(
       Max    = max(ave_sentiment, na.rm = TRUE),
       Min    = min(ave_sentiment, na.rm = TRUE),
       Median = median(ave_sentiment, na.rm = TRUE),
       SD     = sd(ave_sentiment, na.rm = TRUE)
-    ) %>% mutate(dataset = "Non-KWIC sentences")
+    ) %>% mutate(dataset = "Non-Keyword In Context")
 ) %>%
   pivot_longer(-dataset, names_to = "statistic", values_to = "value") %>%
   mutate(statistic = factor(statistic, levels = c("Max", "Median", "Min", "SD")))
@@ -874,9 +955,12 @@ ggplot(summary_stats, aes(x = statistic, y = value, fill = dataset)) +
   geom_hline(yintercept = 0, color = "gray40") +
   scale_y_continuous(expand = expansion(mult = c(0.15, 0.15))) +
   labs(
-    title = "Sentiment Summary Statistics: All DTS vs. KWIC vs. Non-KWIC",
+    title = "Sentiment Summary Statistics: Overall vs. Keyword In Context vs. Non-Keyword In Context",
     x = NULL,
     y = "Average sentiment score",
+    caption = paste0(
+      "Source: NexisUni news articles on deafness and technology (n = 205 articles), 1983\u20132026. ",
+      "Analysis by Benji Leung."), 
     fill = NULL
   ) +
   theme_minimal() +
@@ -892,22 +976,34 @@ ggplot(summary_stats, aes(x = statistic, y = value, fill = dataset)) +
 #| fig-height: 6
 #| out-width: 90%
 bind_rows(
-  as_tibble(DTS_sentiment) |> mutate(group = "All DTS sentences"),
-  as_tibble(DTS_KWIC_sentiment) %>% mutate(group = "KWIC sentences"),
-  as_tibble(DTS_non_KWIC_sentiment) %>% mutate(group = "Non-KWIC sentences")
+  as_tibble(DTS_sentiment) |> mutate(group = "All sentences"),
+  as_tibble(DTS_KWIC_sentiment) %>% mutate(group = "Keyword In Context sentences"),
+  as_tibble(DTS_non_KWIC_sentiment) %>% mutate(group = "Non-Keyword In Context sentences")
 ) %>%
   ggplot(aes(group, ave_sentiment, fill = group)) +
   geom_boxplot(show.legend = FALSE) +
-  labs(title = "Sentence Sentiment: All DTS vs. KWIC vs. Non-KWIC", x = NULL, y = "Average sentiment score") +
+  labs(title = "Sentence Sentiment: Overall vs. Keyword In Context vs. Non-Keyword In Context", x = NULL, y = "Average sentiment score", caption = paste0(
+      "Source: NexisUni news articles on deafness and technology (n = 205 articles), 1983\u20132026. ",
+      "Analysis by Benji Leung.")) +
   theme_minimal()
 ```
+
+::: findings-box
+##### Initial Findings
+
+- Keyword In Context sentences are generally more positive than sentences not in that set
+- The most positive sentence comes from the Keyword In Context set
+- The most negative sentence is from the sentences exclusive of the Keyword In Context set
+:::
 
 ::: summary-box
 #### Summary of Sentiment Analysis
 
-Sentiment Analysis was, like bigrams, ran on 3 dataframes. The entire database, the sentences returned by Keyword In Context Analysis, and all sentences in the database that are not in the Keyword In Context dataframe. Thus the latter two dataframes are mutually exclusive.
+Sentiment Analysis was, like bigrams, ran on 3 dataframes. These are the entire database, the sentences returned by Keyword In Context Analysis, and all sentences in the database that are not in the Keyword In Context dataframe. Thus the latter two dataframes are mutually exclusive.
 
-We can see that the Keyword In Context Analysis  contined both the most postitive and negative scoring sentences. With that being said, the median was higher than both the whole database and the not in Keyword In Context dataframe. This suggests that the Keyword In Context sentences were slightly more positive overall. This indicates that news media spoke a little more positively when it came to the intersection of technology and d/Deaf/Hard-of-Hearing people.
+We can see that the Keyword In Context Analysis contained the most positive sentence, and its median sentiment score is slightly higher than other dataframes. This suggests that the Keyword In Context sentences were slightly more positive overall. This indicates that news media spoke a little more positively when it came to the intersection of technology and d/Deaf/hard-of-hearing people.
+
+Sentence tone was scored with the sentimentr package (version [2.9.0]; Rinker, 2021), using its default of Jockers–Rinker polarity dictionary and hash_valence_shifters table.
 :::
 
 ::: center
@@ -916,10 +1012,10 @@ We can see that the Keyword In Context Analysis  contined both the most postitiv
 
 A topic modeling analysis was ran on the database and yielded these topics:
 
-- `Topic 1: Deaf Experiences`
-- `Topic 2: Research Reporting`
+- `Topic 1: Communication Tools`
+- `Topic 2: Deafness Research`
 - `Topic 3: Technology Markets`
-- `Topic 4: Communication Solutions`
+- `Topic 4: Deaf Experiences`
 - `Topic 5: Hearing Technology`
 - `Topic 6: Inclusive Technology`
 
@@ -950,7 +1046,17 @@ A topic modeling analysis was ran on the database and yielded these topics:
 #| fig-width: 10
 #| fig-height: 6
 #| out-width: 90%
-topic_terms <- tidy(topicModel2, matrix = "beta")
+topic_labels <- c(
+  "Communication Tools",   # Topic 1
+  "Deafness Research",     # Topic 2
+  "Technology Markets",    # Topic 3
+  "Deaf Experiences",      # Topic 4
+  "Hearing Technology",    # Topic 5
+  "Inclusive Technology"   # Topic 6
+)
+
+topic_terms <- tidy(topicModel2, matrix = "beta") %>%
+  mutate(topic = factor(topic, levels = 1:6, labels = topic_labels))
 
 topic_terms %>%
   group_by(topic) %>%
@@ -964,10 +1070,23 @@ topic_terms %>%
   labs(
     title = "Most Probable Terms Within Each Topic",
     x = "Term probability",
-    y = NULL
+    y = NULL,
+    caption = paste0(
+      "Source: NexisUni news articles on deafness and technology (n = 205 articles), 1983\u20132026. ",
+      "Analysis by Benji Leung."
+    )
   ) +
-  theme_minimal()
+  theme_minimal() +
+  theme(plot.caption = element_text(hjust = 0, size = 10, color = "gray30"))
 ```
+
+::: findings-box
+##### Initial Findings & Note
+
+- Term probability is the likelihood that a topic generates a given word. Higher probability equates to the word being more characteristic of the topic
+- Communication tools has hear as it's most probable term, suggesting a focus on hearing technology for communication
+- Hearing technology has news as it's most probable term, suggesting a large overlap of news coverage and hearing technology
+:::
 
 ```{r}
 #| echo: false
@@ -990,12 +1109,24 @@ ggplot(topic_overall_df,
   ) +
   labs(
     title = "Distribution of Topics Across News Coverage",
-    subtitle = "Average topic proportion across all documents",
+    subtitle = "Average topic proportion across all sentences",
     x = "Average topic proportion",
-    y = NULL
+    y = NULL,
+    caption = paste0(
+      "Source: NexisUni news articles on deafness and technology (n = 205 articles), 1983\u20132026. ",
+      "Analysis by Benji Leung.")
   ) +
   theme_minimal()
 ```
+
+::: findings-box
+##### Initial Findings & Note
+
+- This does not mean that 20.2% of articles or sentences are about Deaf Experiences, rather that for a given sentence, the an average of 20.2% of the wording is attributed to Deaf Experiences
+- Topic shares are fairly distributed, from 14.7% to 20.2%
+- Deaf Experiences and Inclusive Technology, together account for about 37% of coverage
+- The remaining four technology, research, and business topics account for about 63%
+:::
 
 ```{r}
 #| echo: false
@@ -1006,6 +1137,11 @@ ggplot(topic_overall_df,
 #| fig-height: 7
 #| out-width: 100%
 
+# Articles per decade, so each group shows its sample size
+decade_n <- articles_decades %>%
+  mutate(decade = as.character(decade)) %>%
+  select(decade, n)
+
 topic_over_time <- topic_proportion_per_decade %>%
   pivot_longer(
     cols = -decade,
@@ -1013,50 +1149,47 @@ topic_over_time <- topic_proportion_per_decade %>%
     values_to = "proportion"
   ) %>%
   mutate(
-    topic_number = match(
-      topic_terms,
-      names(topic_proportion_per_decade)[-1]
-    ),
-    topic = factor(
-      paste("Topic", topic_number),
-      levels = paste("Topic", 1:6)
-    ),
-    decade_num = as.numeric(as.character(decade))
+    decade       = as.character(decade),
+    topic_number = match(topic_terms, names(topic_proportion_per_decade)[-1]),
+    topic        = factor(topic_labels[topic_number], levels = topic_labels)
   ) %>%
-  filter(!is.na(decade_num))
+  filter(!is.na(suppressWarnings(as.numeric(decade)))) %>%
+  left_join(decade_n, by = "decade") %>%
+  arrange(decade) %>%
+  mutate(
+    decade_label = paste0(decade, "s\n(n = ", n, " articles)"),
+    decade_label = factor(decade_label, levels = unique(decade_label))
+  )
 
 topic_over_time_plot <- ggplot(
   topic_over_time,
-  aes(
-    x = decade_num,
-    y = proportion,
-    color = topic,
-    group = topic
-  )
+  aes(x = decade_label, y = proportion, fill = topic)
 ) +
-  geom_line(linewidth = 1.2) +
-  geom_point(size = 2.5) +
-  scale_y_continuous(labels = scales::percent) +
-  scale_x_continuous(
-    breaks = sort(unique(topic_over_time$decade_num))
+  geom_col(position = position_dodge(width = 0.85), width = 0.8) +
+  scale_y_continuous(
+    labels = scales::percent,
+    expand = expansion(mult = c(0, 0.05))
   ) +
-  scale_color_brewer(palette = "Dark2") +
+  scale_fill_brewer(palette = "Dark2") +
+  guides(fill = guide_legend(nrow = 2, byrow = TRUE)) +
   labs(
-    title = "Evolution of Assistive Technology Themes in News Media",
-    x = "Decade",
-    y = "Average Topic Proportion",
-    color = "Topic"
+    title   = "Topic Shares in News Coverage by Decade",
+    x       = NULL,
+    y       = "Average Topic Proportion",
+    fill    = "Topic",
+    caption = paste0(
+      "Source: NexisUni news articles on deafness and technology (n = 205 articles), 1983\u20132026. ",
+      "Analysis by Benji Leung."
+    )
   ) +
   theme_minimal(base_size = 14) +
   theme(
-    plot.title = element_text(
-      hjust = 0.5,
-      face = "bold",
-      size = 17
-    ),
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 17),
     legend.position = "bottom",
     legend.title = element_text(face = "bold"),
     panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    plot.caption = element_text(hjust = 0, size = 10, color = "gray30"),
     plot.margin = margin(15, 20, 15, 20)
   )
 
@@ -1065,7 +1198,13 @@ topic_over_time_plot
 
 ::: summary-box
 #### Summary of Topic Modeling
-Topic modeling found six themes, which were labeled based on analyzing the documents most related to each topic: Deaf Experiences, Research Reporting, Technology Markets, Communication Solutions, Hearing Technology, and Inclusive Technology. Four of the six (Research Reporting, Technology Markets, Communication Solutions, and Hearing Technology) are organized around products, research, or business, while Deaf Experiences and Inclusive Technology are the two organized around people and inclusion. That split matches the bigram results, where tools and devices outnumber identity-related terms.
+Topics were estimated with Latent Dirichlet Allocation (topicmodels package, Gibbs sampling, 500 iterations, α = 0.2, seed 9161), treating each sentence as a document after removing stop words, URLs, and boilerplate and stemming the text. Six topics were used, mirroring our classwork. To validate the topics, I read each topic's 20 highest-probability articles and named the topic from the 20 articles common themes.
+
+Topic modeling found six themes, which were labeled based on analyzing the documents most related to each topic: Communication Tools, Deafness Research, Technology Markets, Deaf Experiences, Hearing Technology, and Inclusive Technology. Four of the six (Research Reporting, Technology Markets, Communication Solutions, and Hearing Technology) are organized around products, research, or business, while Deaf Experiences and Inclusive Technology are the two organized around people and inclusion. That split matches the bigram results, where tools and devices outnumber identity-related terms.
+
+For the probability graphic, term probability is the share of a topic's word usage taken by that word (0.02 = 2%). Because each topic spreads its probability across thousands of terms, even the most characteristic words have small values. Compare bar lengths within a topic rather than reading them as absolute percentages.
+
+Topic shares are fairly even, from 14.7% (Communication Tools) to 20.2% (Deaf Experiences), a spread of about five points. The people-centered topics, Deaf Experiences and Inclusive Technology, together account for about 37% of coverage, while the four technology, research, and business topics account for about 63%. This means that although Deaf voices are the single largest theme, most coverage is organized around products and research.
 :::
 
 ::: center
@@ -1073,15 +1212,19 @@ Topic modeling found six themes, which were labeled based on analyzing the docum
 :::
 
 ::: {style="font-size: 0.85em;"}
-It is important to remember the queries used to find these articles. These articles were chosen to be centered around technology, so the large focus on technology over culture shouldn't be surprising. However, assistive technology develop should consider Deaf culture, perspectives, and most of all equity through consideration. So these themes do need to show up still.
+**What this means:** News coverage of assistive technology for d/Deaf and hard-of-hearing people mostly describes devices and research, not the people who use them. Cochlear implants and hearing aids appear in bigram pairings about six times as often as "deaf community" or "deaf culture" (579 versus 92 occurrences), and about 63% of topic content is organized around devices, research, or business. Equity pairings such as "digital divide" are rare (five occurrences). This matters because news is one way readers, funders, and companies learn what d/Deaf and hard-of-hearing people need; if coverage treats deafness mainly as a problem for a device to fix, Deaf people's priorities, including language access and a say in design, are left out.
 
-**RQ1: How does news media portray assistive technologies built for Deaf and Hard-of-Hearing people and the perspectives surrounding them?** Hearing aids, cochlear implants, medical devices, artificial intelligence, and sign language are among the most common word pairings, and most of the topic model's themes are organized around products, research, and markets. Language about hearing loss and impairment is also prominent, while deaf community and especially deaf culture appear far less often than deaf people or deaf children. The tone is mildly positive: the median sentence score is 0 across all sentences and about 0.11 in the keyword subset, with the strongest positive and negative sentences both falling inside that subset. In short, news media portrays these technologies as useful tools in a mostly neutral to slightly upbeat voice, without much focus on Deaf culture and identity.
+These articles were selected because they discuss technology, so a technology focus is expected. What stands out is how little else appears alongside it. Assistive technology development should include Deaf culture, perspectives, and equity, and coverage is one place where those themes should appear.
 
-**RQ2: How do news articles portray the effectiveness of assistive technologies in uplifting equitable solutions?** Coverage emphasizes what technologies are and what they offer, and the mildly positive tone fits that pattern. Pairings about equity or access are not among the most frequent, and only two of the six topics, Deaf Experiences and Inclusive Technology, center on people and inclusion rather than products, research, or business. This suggests that equitable solutions are not the main lens through which these technologies are covered, more focusing on the future potential and growth of these technologies.
+**Limitations:** Sentiment scores measure the emotional wording of a sentence, not a writer's attitude, and the general-purpose dictionary may score words like "impaired" or "loss" as negative regardless of stance. The topic model used a fixed six topics, so its themes are approximate. Bigram counts are lowercased, so "Deaf" and "deaf" cannot be separated. The NexisUni search terms, which centered on deafness, technology, and perspectives, also shape what the sample contains.
 
-**Limitations** Sentiment scores measure the emotional wording of a sentence, not a writer's attitude toward a technology, and the keyword list decides which sentences form the keyword subset. The topic model used a fixed six topics, so its themes are approximate. Most articles were published in 2021 or later, and a notable share come from wire services, trade newsletters, and press-release feeds, so the dataset reflects industry announcements as much as reporting on Deaf communities. The NexisUni search terms, which centered on deafness, technology, and perspectives, also shape what the sample contains.
+**RQ1: How does news media portray assistive technologies built for Deaf and hard-of-hearing people and the perspectives surrounding them?:** Hearing aids, cochlear implants, medical devices, artificial intelligence, and sign language are among the most common word pairings, and most of the topic model's themes are organized around products, research, and markets. Language about hearing loss and impairment is also prominent, while deaf community and especially deaf culture appear far less often than deaf people or deaf children. The tone is neutral to mildly positive: the median sentence score is 0.05 across all sentences, 0.12 in technology-keyword sentences, and 0.00 in all other sentences. The most positive sentence (2.03) is in the keyword set, and the most negative (−0.92) is outside it. In short, news media portrays these technologies as useful tools in a mostly neutral to slightly upbeat voice, with limited attention to Deaf culture and identity.
+
+**RQ2: How do news articles portray the effectiveness of assistive technologies in both functionality and inclusivity?:** Coverage emphasizes what technologies are and what they offer (functionality) more than who can access them or who shaped them (inclusivity). Pairings about equity or access are not among the most frequent, and only two of the six topics, Deaf Experiences and Inclusive Technology, center on people and inclusion rather than products, research, or business. This suggests that equitable solutions are not the main lens through which these technologies are covered, more focusing on the future potential and growth of these technologies.
+
+Current news media positively portrays assistive technologies for d/Deaf and hard-of-hearing people. But their focus is on the technology itself, rather than the inclusive components.
 
 Source data: <https://github.com/BenjaminInTech/CompText_JOUR389R/blob/main/docs/DTS_articles_fulltext.csv>
+:::
 
 **AI assistance (Claude, Anthropic) was used for code troubleshooting**
-:::
