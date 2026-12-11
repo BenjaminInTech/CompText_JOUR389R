@@ -379,7 +379,7 @@ DTS_tokens <- tokens(DTS_corpus)
 #| message: false
 #| warning: false
 #| include: false
-DTS_KWIC <- kwic(DTS_tokens, phrase(c("deaf*", "artificial intelligence", "AI", "deaf sentiment", "sign", "sign language", "sentiment", "access*", "accessibility solutions", "disabilit*", "hearing", "language barrier", "RIT", "Rochester", "language development", "rylo", "disabl*", "communication", "cochlear", "language", "device*", "health*", "impair*", "assistive", "haptic", "research", "auditory", "news", "voice", "speech")), window = 50) |> as.data.frame()
+DTS_KWIC <- kwic(DTS_tokens, phrase(c("deaf*", "artificial intelligence", "AI", "deaf sentiment", "sign", "sign language", "sentiment", "access*", "accessibility solutions", "disabilit*", "hearing", "language barrier", "RIT", "Rochester", "language development", "rylo", "disabl*", "communication", "cochlear", "language", "device*", "health*", "impair*", "assistive", "haptic", "research", "auditory", "news", "voice", "speech", "for deaf", "with deaf")), window = 50) |> as.data.frame()
 ```
 
 ```{r}
@@ -790,7 +790,7 @@ topic_overall_df <- data.frame(
 #### Explaining the Purpose of Keyword In Context Analysis
 Keyword In Context analysis was used in this project to find sentences that related to the overarching topic of perspectives/portrayals of assistive technologies for d/Deaf/hard-of-hearing people. 
 
-The keywords are as follows: "deaf*", "artificial intelligence", "AI", "deaf sentiment", "sign", "sign language", "sentiment", "access*", "accessibility solutions", "disabilit*", "hearing", "language barrier", "RIT", "Rochester", "language development", "rylo", "disabl*", "communication", "cochlear", "language", "device*", "health*", "impair*", "assistive", "haptic", "research", "auditory", "news", "voice", "speech"
+The keywords are as follows: "deaf*", "artificial intelligence", "AI", "deaf sentiment", "sign", "sign language", "sentiment", "access*", "accessibility solutions", "disabilit*", "hearing", "language barrier", "RIT", "Rochester", "language development", "rylo", "disabl*", "communication", "cochlear", "language", "device*", "health*", "impair*", "assistive", "haptic", "research", "auditory", "news", "voice", "speech", "for deaf", "with deaf"
 
 These keyword choices have been developed over the semester, primarily informed by bigram analysis. Generally the keywords make sense, but there are a few standoffish such as "RIT", "Rochester", "rylo", and "haptic". Short descriptions of why they were chosen are as follows:
 
@@ -896,6 +896,8 @@ Findings show a overall focus on "fixing" deafness, where pairings such as "coch
 The Deaf bigram revealed that sentences focused on deafness are much more hidden, pointing towards the inclusivity of Deafness being less considered. 
 
 Together, these patterns suggest that the news media coverage in the world of technology leans toward naming tools and conditions more than Deaf people's culture. The overall bigram and Keyword In Context bigram suggest the focus on tools and conditions, while the deaf bigram reveal that Deafness is a buried part of the overall bigram. 
+
+As a note: In uncleaned bigrams there are many instances of two different pairings meaning the same thing, such as "cochlear implants" and "cochlear implant". These instances were condensed to a singular version for cohesiveness and clarity.
 :::
 
 ::: center
@@ -1036,14 +1038,6 @@ A topic modeling analysis was ran on the database and yielded these topics:
  #   unnest(cols = c(text)) 
  #   
  # topics
- # 
- # write_csv(topics, "topics.csv")
- # write_csv(topic1, "topic1.csv")
- # write_csv(topic2, "topic2.csv")
- # write_csv(topic3, "topic3.csv")
- # write_csv(topic4, "topic4.csv")
- # write_csv(topic5, "topic5.csv")
- # write_csv(topic6, "topic6.csv")
 ```
 
 ```{r}
@@ -1140,12 +1134,6 @@ ggplot(topic_overall_df,
 #| echo: false
 #| message: false
 #| warning: false
-#| fig-align: center
-#| fig-width: 12
-#| fig-height: 7
-#| out-width: 100%
-
-# Articles per decade, so each group shows its sample size
 decade_n <- articles_decades %>%
   mutate(decade = as.character(decade)) %>%
   select(decade, n)
@@ -1163,38 +1151,58 @@ topic_over_time <- topic_proportion_per_decade %>%
   ) %>%
   filter(!is.na(suppressWarnings(as.numeric(decade)))) %>%
   left_join(decade_n, by = "decade") %>%
-  arrange(decade) %>%
+  mutate(period = if_else(as.numeric(decade) >= 2020, "2020s", "Pre-2020s")) %>%
+  group_by(period, topic) %>%
+  summarise(
+    proportion = weighted.mean(proportion, w = n),
+    n          = sum(n),   # each decade appears once per topic, so this is the period total
+    .groups = "drop"
+  ) %>%
   mutate(
-    decade_label = paste0(decade, "s\n(n = ", n, " articles)"),
-    decade_label = factor(decade_label, levels = unique(decade_label))
+    period_label = paste0(period, " (n = ", n, " articles)"),
+    period_label = factor(
+      period_label,
+      levels = unique(period_label[order(period != "Pre-2020s")])
+    )
   )
+```
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-align: center
+#| fig-width: 12
+#| fig-height: 7
+#| out-width: 100%
 
 topic_over_time_plot <- ggplot(
   topic_over_time,
-  aes(x = decade_label, y = proportion, fill = topic)
+  aes(x = topic, y = proportion, fill = period_label)
 ) +
-  geom_col(position = position_dodge(width = 0.85), width = 0.8) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.75) +
   scale_y_continuous(
     labels = scales::percent,
     expand = expansion(mult = c(0, 0.05))
   ) +
-  scale_fill_brewer(palette = "Dark2") +
-  guides(fill = guide_legend(nrow = 2, byrow = TRUE)) +
+  scale_fill_manual(values = c("#7570B3", "#D95F02")) +
+  scale_x_discrete(labels = scales::label_wrap(18)) +
   labs(
-    title   = "Topic Shares in News Coverage by Decade",
+    title   = "Topic Shares in News Coverage: Pre-2020s vs. 2020s",
     x       = NULL,
     y       = "Average Topic Proportion",
-    fill    = "Topic",
+    fill    = NULL,
     caption = paste0(
-      "Source: NexisUni news articles on deafness and technology (n = 205 articles), 1983\u20132026. ",
-      "Analysis by Benji Leung."
+      "Source: NexisUni news articles on deafness and technology (n = ",
+      sum(distinct(topic_over_time, period, n)$n),
+      " articles), 1983\u20132026. Analysis by Benji Leung."
     )
   ) +
   theme_minimal(base_size = 14) +
   theme(
     plot.title = element_text(hjust = 0.5, face = "bold", size = 17),
     legend.position = "bottom",
-    legend.title = element_text(face = "bold"),
     panel.grid.minor = element_blank(),
     panel.grid.major.x = element_blank(),
     plot.caption = element_text(hjust = 0, size = 10, color = "gray30"),
@@ -1203,6 +1211,10 @@ topic_over_time_plot <- ggplot(
 
 topic_over_time_plot
 ```
+
+::: findings-box
+PUT SOEMTHIGN HERE
+:::
 
 ::: summary-box
 #### Summary of Topic Modeling
