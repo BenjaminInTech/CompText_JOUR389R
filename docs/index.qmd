@@ -99,11 +99,16 @@ With the recent societal boom in technological innovation, assistive technologie
 
 For some background, deaf and hard-of-hearing populations have historically faced barriers to accessibility, communication, and representation, including within the development of technologies intended to support them. As technological innovation continues to advance, assistive technologies such as automated captioning, speech recognition, cochlear implants, and sign-language recognition have increasingly been developed and promoted as solutions to these barriers. However, technological advancement does not inherently guarantee equitable or inclusive outcomes. When deaf and hard-of-hearing individuals are excluded from the processes of conceptualizing, designing, and evaluating these technologies, important considerations such as Deaf culture, linguistic identity, lived experiences, and individual accessibility needs risk being overlooked. There is an important distinction between developing technology *for* a population and developing technology *with* that population.
 
+Deaf culture is a core component to Deaf identities. It describes shared values of signed languages, visual communication, and common experiences. This all culminates into a shared linguistic and culturally Deaf community. Shared identity and history stems from common experiences of Deaf education, self-advocacy, discrimination, and efforts to preserve signed languages. Deaf culture does **not** perceive deafness as an illness to be "fixed", rather a community to be equitably respected and considered in our hearing-centric society. Deaf communication generally favors directness rather than how hearing culture often relies on hints, euphemisms, and implications. This directness is often mistaken for bluntness, when in reality there is almost no topic that cannot be openly discussed in the eyes of Deaf culture. 
+
 This project examines how news articles portray these technologies, focusing on the language used to describe their benefits, limitations, and overall effectiveness. It investigates whether news coverage emphasizes the importance of technological advancements in assistive technology while acknowledging the cultural, social, and equitable considerations that affect deaf and hard-of-hearing individuals. Ultimately, this analysis asks whether the conversation surrounding assistive technology gives sufficient consideration to the people it is intended to benefit, including their identities, experiences, and involvement in shaping the technologies that affect their lives.
 
 The dataset comprises 205 unique news articles collected from NexisUni using case insensitive searching. The publication dates range from October 13, 1983 to November 26, 2026. 182 out of the 205 articles are from the 2020s.
 
 The search terms used to find the articles in NexisUni are as follows:
+
+<details>
+<summary>Search Terms</summary>\
 
 - `Deaf AND Sentiment AND Technology`
   - This search searches for any article where the terms Deaf, Sentiment, and Technology are present
@@ -114,7 +119,9 @@ The search terms used to find the articles in NexisUni are as follows:
     - "deaf" or "hearing impaired" within 50 words of any instance of "technology", "technolog*", "innovation", or "assistive technology"
     - "technology", "technolog*", "innovation", or "assistive technology" within 50 words of "opinion*", "perception*", "attitude*", "sentiment*", "reaction*"
   - The search also blocks any flags of "deaf" that are actually "tone-deaf"
+</details>
 :::
+
 
 ::: center
 ## Research Questions
@@ -135,6 +142,8 @@ RQ2: How do news articles portray the effectiveness of assistive technologies in
 - *deaf* (lowercase d) refers to the physical condition of limited or no hearing, without implying a cultural connection. 
 - *hard-of-hearing* refers to partial hearing loss, from mild to moderate.
 - *d/Deaf* is an inclusive term referring to both Deaf and deaf individuals, focusing on the physical condition of hearing loss. Referring to a person as d/Deaf avoids assuming cultural identity.
+
+This codebook serves as a reference guide to the terminology, overarching themes, and conceptual framings examined across the two research questions. It establishes key distinctions in d/Deaf terminology and outlines the themes/tools used to understand how news media portrays assistive technologies in their effectiveness, accessibility, and inclusivity. The framework is intended to orient readers to the study's analytical focus.
 
 #### RQ1: How does news media portray assistive technologies and the perspectives surrounding them?
 
@@ -792,12 +801,17 @@ Keyword In Context analysis was used in this project to find sentences that rela
 
 The keywords are as follows: "deaf*", "artificial intelligence", "AI", "deaf sentiment", "sign", "sign language", "sentiment", "access*", "accessibility solutions", "disabilit*", "hearing", "language barrier", "RIT", "Rochester", "language development", "rylo", "disabl*", "communication", "cochlear", "language", "device*", "health*", "impair*", "assistive", "haptic", "research", "auditory", "news", "voice", "speech", "for deaf", "with deaf"
 
-These keyword choices have been developed over the semester, primarily informed by bigram analysis. Generally the keywords make sense, but there are a few standoffish such as "RIT", "Rochester", "rylo", and "haptic". Short descriptions of why they were chosen are as follows:
+These keyword choices have been developed over the semester, primarily informed by bigram analysis. Generally the keywords make sense, but there are a few standoffish such as "RIT", "Rochester", "rylo", and "haptic". Short descriptions of why they were chosen are in the dropdown below:
+
+<details>
+<summary>Special Keywords</summary>\
 
 - RIT: RIT stands for the Rochester Institute of Technology, a university based in Rochester, New York. RIT is a hotspot for assistive technology innovation as a sizeable chunk of their student body is deaf when compared to other hearing-centric universities.
 - Rochester: Same reason as RIT, this is a keyword to find instances of when Rochester Institute of Technology is not abbreviated to RIT
 - rylo: Rylo is a startup that has recently garnered much attention for it's sign language technologies, ranging from captioning to sign language to text functionality
 - haptic: This word shows up in multiple articles in reference to technologies that stimulate touch and motion, with applications to d/Deaf and hard-of-hearing individuals being able to "feel" sound
+</details>
+:::
   
 The sentences returned by Keyword In Context analysis are further used in bigrams analysis and sentiment analysis. We do this to analyze how the sentences focused on the overarching topic compare to results from on different sets of sentences. 
 :::
@@ -903,21 +917,6 @@ As a note: In uncleaned bigrams there are many instances of two different pairin
 ::: center
 ## Sentiment Analysis
 :::
-
-```{r}
-#| echo: false
-#| message: false
-#| warning: false
-# print(paste0("From this exercise, the most positive sentence in the DTS database was scored at ", max(DTS_sentiment$ave_sentiment), " while the most negative was scored at ", min(DTS_sentiment$ave_sentiment),". For context, the median value was ", median(DTS_sentiment$ave_sentiment), " and the standard deviation was ", sd(DTS_sentiment$ave_sentiment), "."))
-```
-
-```{r}
-#| echo: false
-#| message: false
-#| warning: false
-# print(paste0("From this exercise, the most positive sentence in the DTS database was scored at ", max(DTS_KWIC_sentiment$ave_sentiment), " while the most negative was scored at ", min(DTS_KWIC_sentiment$ave_sentiment),". For context, the median value was ", median(DTS_KWIC_sentiment$ave_sentiment), " and the standard deviation was ", sd(DTS_KWIC_sentiment$ave_sentiment), "."))
-#         
-```
 
 ```{r}
 #| echo: false
@@ -1155,7 +1154,7 @@ topic_over_time <- topic_proportion_per_decade %>%
   group_by(period, topic) %>%
   summarise(
     proportion = weighted.mean(proportion, w = n),
-    n          = sum(n),   # each decade appears once per topic, so this is the period total
+    n          = sum(n),   
     .groups = "drop"
   ) %>%
   mutate(
@@ -1210,10 +1209,84 @@ topic_over_time_plot <- ggplot(
   )
 
 topic_over_time_plot
+
+# Claude was used to edit this, this was the prompt:
+#   {r}
+# #| echo: false
+# #| message: false
+# #| warning: false
+# #| fig-align: center
+# #| fig-width: 12
+# #| fig-height: 7
+# #| out-width: 100%
+# 
+# # Articles per decade, so each group shows its sample size
+# decade_n <- articles_decades %>%
+#   mutate(decade = as.character(decade)) %>%
+#   select(decade, n)
+# 
+# topic_over_time <- topic_proportion_per_decade %>%
+#   pivot_longer(
+#     cols = -decade,
+#     names_to = "topic_terms",
+#     values_to = "proportion"
+#   ) %>%
+#   mutate(
+#     decade       = as.character(decade),
+#     topic_number = match(topic_terms, names(topic_proportion_per_decade)[-1]),
+#     topic        = factor(topic_labels[topic_number], levels = topic_labels)
+#   ) %>%
+#   filter(!is.na(suppressWarnings(as.numeric(decade)))) %>%
+#   left_join(decade_n, by = "decade") %>%
+#   arrange(decade) %>%
+#   mutate(
+#     decade_label = paste0(decade, "s\n(n = ", n, " articles)"),
+#     decade_label = factor(decade_label, levels = unique(decade_label))
+#   )
+# 
+# topic_over_time_plot <- ggplot(
+#   topic_over_time,
+#   aes(x = decade_label, y = proportion, fill = topic)
+# ) +
+#   geom_col(position = position_dodge(width = 0.85), width = 0.8) +
+#   scale_y_continuous(
+#     labels = scales::percent,
+#     expand = expansion(mult = c(0, 0.05))
+#   ) +
+#   scale_fill_brewer(palette = "Dark2") +
+#   guides(fill = guide_legend(nrow = 2, byrow = TRUE)) +
+#   labs(
+#     title   = "Topic Shares in News Coverage by Decade",
+#     x       = NULL,
+#     y       = "Average Topic Proportion",
+#     fill    = "Topic",
+#     caption = paste0(
+#       "Source: NexisUni news articles on deafness and technology (n = 205 articles), 1983\u20132026. ",
+#       "Analysis by Benji Leung."
+#     )
+#   ) +
+#   theme_minimal(base_size = 14) +
+#   theme(
+#     plot.title = element_text(hjust = 0.5, face = "bold", size = 17),
+#     legend.position = "bottom",
+#     legend.title = element_text(face = "bold"),
+#     panel.grid.minor = element_blank(),
+#     panel.grid.major.x = element_blank(),
+#     plot.caption = element_text(hjust = 0, size = 10, color = "gray30"),
+#     plot.margin = margin(15, 20, 15, 20)
+#   )
+# 
+# topic_over_time_plot
+#   Make it so it's pre-2020s and 2020s instead of all decades? there's 205 total articles and 182 of them are in the 2020s for context, so I want to make the comparison of pre-202s to 2020s apparent
 ```
 
 ::: findings-box
-PUT SOEMTHIGN HERE
+##### Initial Findings
+
+- Shift in news coverage from d/Deaf lived experience to focus on technology in 2020s
+- Deaf Experiences was huge pre-2020s, now it's just on average
+- Hearing Technology is the largest topic in 2020s coverage
+- Greater overall focus on technology, with inclusivity-related topics also increasing but still less than other topics
 :::
 
 ::: summary-box
@@ -1225,6 +1298,8 @@ Topic modeling found six themes, which were labeled based on analyzing the docum
 For the probability graphic, term probability is the share of a topic's word usage taken by that word (0.02 = 2%). Because each topic spreads its probability across thousands of terms, even the most characteristic words have small values. Compare bar lengths within a topic rather than reading them as absolute percentages.
 
 Topic shares are fairly even, from 14.7% (Communication Tools) to 20.2% (Deaf Experiences), a spread of about five points. The people-centered topics, Deaf Experiences and Inclusive Technology, together account for about 37% of coverage, while the four technology, research, and business topics account for about 63%. This means that although Deaf voices are the single largest theme, most coverage is organized around products and research.
+
+There is a huge shift in concentration of topics in news coverage from the pre-2020s to the 2020s. We can see a much larger emphasis on technology and innovation topics in the 2020s, compared to pre-2020s where emphasis was on Deaf Experiences. While Inclusive Technology also experienced an increase, it was a lower increase compared to topics focused on technology and innovation. This falls under RQ2, we see news coverage focus more on functionality than the inclusivity of a given assistive technology.
 :::
 
 ::: center
