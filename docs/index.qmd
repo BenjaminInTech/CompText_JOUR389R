@@ -1587,7 +1587,7 @@ There is a huge shift in concentration of topics in news coverage from the pre-2
 :::
 
 ::: {style="font-size: 0.85em;"}
-**What this means:** News coverage of assistive technology for d/Deaf and hard-of-hearing people mostly describes devices and research, not the people who use them. Cochlear implants and hearing aids appear in bigram pairings about six times as often as "deaf community" or "deaf culture" (579 versus 92 occurrences), and about 63% of topic content is organized around devices, research, or business. Equity pairings such as "digital divide" are rare (five occurrences). This matters because news is one way readers, funders, and companies learn what d/Deaf and hard-of-hearing people need; if coverage treats deafness mainly as a problem for a device to fix, Deaf people's priorities, including language access and a say in design, are left out.
+**What this means:** News coverage of assistive technology for d/Deaf and hard-of-hearing people mostly describes devices and research, not the people who use them. Cochlear implants and hearing aids appear in bigram pairings about six times as often as "deaf community" or "deaf culture" (579 versus 92 occurrences), and about 63% of topic content is organized around devices, research, or business. Equity pairings such as "digital divide" are rare (4 occurrences). This matters because news is one way readers, funders, and companies learn what d/Deaf and hard-of-hearing people need; if coverage treats deafness mainly as a problem for a device to fix, Deaf people's priorities, including language access and a say in design, are left out.
 
 These articles were selected because they discuss technology, so a technology focus is expected. What stands out is how little else appears alongside it. Assistive technology development should include Deaf culture, perspectives, and equity, and coverage is one place where those themes should appear.
 
@@ -1597,7 +1597,7 @@ These articles were selected because they discuss technology, so a technology fo
 
 **RQ2: How do news articles portray the effectiveness of assistive technologies in both functionality and inclusivity?:** Coverage emphasizes what technologies are and what they offer (functionality) more than who can access them or who shaped them (inclusivity). Pairings about equity or access are not among the most frequent, and only two of the six topics, Deaf Experiences and Inclusive Technology, center on people and inclusion rather than products, research, or business. This suggests that equitable solutions are not the main lens through which these technologies are covered, more focusing on the future potential and growth of these technologies.
 
-Current news media positively portrays assistive technologies for d/Deaf and hard-of-hearing people. But their focus is on the technology itself, rather than the inclusive components.
+Current news media positively portrays assistive technologies for d/Deaf and hard-of-hearing people. But their focus is on the technology itself, rather than the inclusive components. There is a need to further include d/Deaf/hard-of-hearing perspectives in assistive technology innovation, this ensures they have the agency in how their future is shaped.
 
 Source data: <https://github.com/BenjaminInTech/CompText_JOUR389R/blob/main/docs/DTS_articles_fulltext.csv>
 :::
