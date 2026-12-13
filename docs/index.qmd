@@ -8,6 +8,14 @@ format:
     fig-align: center
 ---
 
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+# Github Page Link: https://benjaminintech.github.io/CompText_JOUR389R/
+```
+
+
 ```{=html}
 <style>
   code {
