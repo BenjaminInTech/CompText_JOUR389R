@@ -189,6 +189,7 @@ library(slam)
 library(lubridate)
 library(kableExtra)
 library(reshape2)
+library(spacyr)
 
 theme_set(
   theme_minimal() +
@@ -246,7 +247,7 @@ bigram_initial <- bigram_filtered
 #| message: false
 #| warning: false
 #| include: false
-custom_stopwords <- c("publication", "publications", "date", "financial", "market", "copyright", "llc", "net", "profit", "newswire", "press", "https", "www.buysellsignals.com", "href", "_blank", "assets", "web", "au", "en", "www.cochlear.com", "authoritative", "newstex", "sector", "al", "index", "venture", "funding", "profit", "finance", "cheoy", "quote", "stock", "revenue", "doi", "reserved", "real", "degree")
+custom_stopwords <- c("publication", "publications", "date", "financial", "market", "copyright", "llc", "net", "profit", "newswire", "press", "https", "www.buysellsignals.com", "href", "_blank", "assets", "web", "au", "en", "www.cochlear.com", "authoritative", "newstex", "sector", "al", "index", "venture", "funding", "profit", "finance", "cheoy", "quote", "stock", "revenue", "doi", "reserved", "real", "degree", "include")
 ```
 
 ```{r}
@@ -791,6 +792,106 @@ topic_overall_df <- data.frame(
 
 ```
 
+
+
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+spacy_initialize(model = "en_core_web_sm")
+```
+
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+text <- data.frame(
+  doc_id = seq_len(nrow(DTS_fulltext)),
+  text = DTS_fulltext$sentence,
+  stringsAsFactors = FALSE
+)
+
+# Parse with spacyr
+parsed <- spacy_parse(text, entity = TRUE, 
+                               lemma = TRUE,
+                               pos = TRUE,
+                               tag= TRUE,  
+                              dependency = TRUE)
+
+
+```
+
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+# Create adjective-noun pairs using spaCy output
+spacy_adj_noun_pairs <- parsed |>
+  inner_join(
+    parsed |> select(doc_id, sentence_id, token, token_id, pos),
+    by = c("doc_id", "sentence_id", "head_token_id" = "token_id"),
+    suffix = c("_adj", "_noun")
+  ) |>
+  # Filter for adjectives modifying nouns
+  filter(
+    dep_rel == "amod" &           # amod = adjectival modifier
+    pos_adj == "ADJ" &            # first token is adjective
+    pos_noun == "NOUN"            # head word is noun
+  ) |>
+  # Select and rename relevant columns
+  select(
+    article_id = doc_id,
+    sentence_id,
+    adjective = token_adj,
+    noun = token_noun
+  )
+```
+
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+spacy_custom_stopwords <- c(custom_stopwords, "information", "authors", "author", "time", "document")
+```
+
+
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+spacy_adj_noun_pairs <- spacy_adj_noun_pairs |> 
+  filter(!adjective %in% spacy_custom_stopwords) |> 
+  filter(!noun %in% spacy_custom_stopwords)
+```
+
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+spacy_adj_noun_pairs <- spacy_adj_noun_pairs |> 
+  filter(
+    !grepl("^[0-9]+(\\.[0-9]+)?$", adjective),
+    !grepl("^[0-9]+(\\.[0-9]+)?$", noun)
+  )
+```
+
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+# Count frequencies of adjective-noun pairs
+spacy_adj_noun_counts <- spacy_adj_noun_pairs |>
+  group_by(adjective, noun) |>
+  summarise(
+    frequency = n(),
+    articles = n_distinct(article_id),
+    .groups = "drop"
+  ) |>
+  arrange(desc(frequency))
+```
+
+
+
 ::: center
 ## Keyword In Context
 :::
@@ -811,7 +912,6 @@ These keyword choices have been developed over the semester, primarily informed 
 - rylo: Rylo is a startup that has recently garnered much attention for it's sign language technologies, ranging from captioning to sign language to text functionality
 - haptic: This word shows up in multiple articles in reference to technologies that stimulate touch and motion, with applications to d/Deaf and hard-of-hearing individuals being able to "feel" sound
 </details>
-:::
   
 The sentences returned by Keyword In Context analysis are further used in bigrams analysis and sentiment analysis. We do this to analyze how the sentences focused on the overarching topic compare to results from on different sets of sentences. 
 :::
@@ -900,6 +1000,41 @@ datatable(KWIC_bigram_filtered,
 - This validates that the most common pairings in the database are related to the assistive technology topic
 :::
 
+### Visualizing the Top 20 Bigram Pairings
+
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+KWIC_pairings <- KWIC_bigram_filtered |> 
+  mutate(pair = paste(word1, word2, sep = " "))
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+KWIC_pairings |>
+  slice_max(n, n = 20, with_ties = FALSE) |>
+  ggplot(aes(x = n, y = reorder(pair, n), fill = n)) +
+  geom_col() +
+  geom_text(aes(label = n), hjust = -0.2, size = 3) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.1))) +
+  scale_fill_gradient(low = "#c6dbef", high = "#08306b") +
+  labs(
+    title = "Top 20 Bigram Entries",
+    x = "n",
+    y = "Pairings",
+    caption = paste0(
+      "Source: NexisUni news articles on deafness and technology (n = 205 articles), 1983\u20132026.\n",
+      "Analysis by Benji Leung."
+    )
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(legend.position = "none")
+```
+
+
 ::: summary-box
 #### Summary of Bigrams
 
@@ -912,6 +1047,33 @@ The Deaf bigram revealed that sentences focused on deafness are much more hidden
 Together, these patterns suggest that the news media coverage in the world of technology leans toward naming tools and conditions more than Deaf people's culture. The overall bigram and Keyword In Context bigram suggest the focus on tools and conditions, while the deaf bigram reveal that Deafness is a buried part of the overall bigram. 
 
 As a note: In uncleaned bigrams there are many instances of two different pairings meaning the same thing, such as "cochlear implants" and "cochlear implant". These instances were condensed to a singular version for cohesiveness and clarity.
+:::
+
+
+::: center
+## Dependency Parsing
+:::
+
+We use dependency parsing to analyze the use of adjectives in these news narratives. Through this, we can see how adjective-noun pairs are used to represent the perspectives surrounding assistive technology.
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+datatable(spacy_adj_noun_counts,
+          caption = "Spacy Top Adjective-Noun Pairs in Assistive Technology Coverage",
+          options = list(pageLength = 10))
+```
+
+::: summary-box
+#### Summary of Dependency Parsing
+
+Adjective-noun pairings have a particular balance not found in bigram analysis. The top pairings have a very balanced focus on both d/Deaf topics and technology topics. On top of that, the technology topics focus on actual solutions made to uplift d/Deaf individuals. Some notable pairings are "assistive technology", "bionic ear", and "haptic technology".
+
+References to the d/Deaf topics are prominent and remain topics of coverage. However, the frequent identification of Deaf people as populations affected by technology does not necessarily indicate their involvement in shaping, evaluating, or directing technological development. Assistive technologies are frequently described through innovation-oriented language. Pairings such as "new technology," "advanced technology," "innovative technology," and "smart glasses" suggest that media coverage emphasizes technological advancement and development. This does not inherently establish inclusivity though.
+
+Overall there is a balance seen in adjective-noun pairing not seen in other analyses. Through this, we can affirm that d/Deaf topics do intermingle with technology topics. But we cannot determine the extent of d/Deaf involvement in these technologies through this.
 :::
 
 ::: center
@@ -1005,6 +1167,82 @@ bind_rows(
 - The most negative sentence is from the sentences exclusive of the Keyword In Context set
 :::
 
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-align: center
+#| fig-width: 12
+#| fig-height: 6
+#| out-width: 95%
+
+# I asked claude to create this graphic in the same fashion as the above graphic so I could compare sentiment by year in the fulltext
+
+#I pasted the code block starting at line 1083 above and asked claude "Please create a ggplot graphic in the same fashion as the above code block but it takes from DTS_fulltext and compares max, median, min, and sd sentiment based on articles from pre-2020s with each year since 2020 inclusive"
+
+sentiment_by_year <- DTS_fulltext %>%
+  mutate(id = row_number()) %>%
+  left_join(as_tibble(DTS_sentiment) %>% select(id, ave_sentiment), by = "id") %>%
+  mutate(
+    group = if_else(year < 2020, "Pre-2020s", as.character(year)),
+    group = factor(group, levels = c("Pre-2020s", as.character(2020:2026)))
+  )
+
+group_labels <- sentiment_by_year %>%
+  group_by(group) %>%
+  summarise(n_articles = n_distinct(filename), .groups = "drop") %>%
+  mutate(label = paste0(group, " (n = ", n_articles, ")"))
+
+summary_stats_year <- sentiment_by_year %>%
+  group_by(group) %>%
+  summarise(
+    Max    = max(ave_sentiment, na.rm = TRUE),
+    Min    = min(ave_sentiment, na.rm = TRUE),
+    Median = median(ave_sentiment, na.rm = TRUE),
+    SD     = sd(ave_sentiment, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  pivot_longer(-group, names_to = "statistic", values_to = "value") %>%
+  mutate(statistic = factor(statistic, levels = c("Max", "Median", "Min", "SD"))) %>%
+  left_join(group_labels, by = "group") %>%
+  mutate(label = factor(label, levels = group_labels$label))
+
+ggplot(summary_stats_year, aes(x = statistic, y = value, fill = label)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+  geom_text(
+    aes(label = round(value, 2),
+        vjust = ifelse(value >= 0, -0.5, 1.5)),
+    position = position_dodge(width = 0.8),
+    size = 2.5
+  ) +
+  geom_hline(yintercept = 0, color = "gray40") +
+  scale_y_continuous(expand = expansion(mult = c(0.15, 0.15))) +
+  scale_fill_brewer(palette = "Set2") +
+  labs(
+    title = "Sentiment Summary Statistics: Pre-2020s vs. Each Year, 2020\u20132026",
+    x = NULL,
+    y = "Average sentiment score",
+    caption = paste0(
+      "Source: NexisUni news articles on deafness and technology (n = 205 articles), 1983\u20132026. ",
+      "Statistics are computed over sentence-level scores. 2026 is a partial year. ",
+      "Analysis by Benji Leung."),
+    fill = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+::: findings-box
+##### Initial Findings
+
+- Pre-2020s articles had more positive portrayals in general with the exception of 2023
+- 2026 holds the most negative sentence
+- All standard deviations among each year are very similar, meaning we need to focus on max vs median vs min for analysis
+- 2023 had the most positive sentence but the median and min are average compared to the other years, so the max spike in 2023 doesn't indicate 2023 as a more positive year overall for assistive technology portrayal
+:::
+
+
+
 ::: summary-box
 #### Summary of Sentiment Analysis
 
@@ -1029,14 +1267,44 @@ A topic modeling analysis was ran on the database and yielded these topics:
 - `Topic 6: Inclusive Technology`
 
 ```{r}
-#| echo: false
 #| message: false
 #| warning: false
-#enframe(): Converts a named list into a dataframe.
- # topics <- enframe(topicNames, name = "number", value = "text") %>% 
- #   unnest(cols = c(text)) 
- #   
- # topics
+#| include: false
+# For the following two graphics I asked claude how to give each label it's own color code. The prompt I used is below. I then applied it to the second graphic.
+# topic_labels <- c(
+#   "Communication Tools",   # Topic 1
+#   "Deafness Research",     # Topic 2
+#   "Technology Markets",    # Topic 3
+#   "Deaf Experiences",      # Topic 4
+#   "Hearing Technology",    # Topic 5
+#   "Inclusive Technology"   # Topic 6
+# )
+# 
+# topic_terms <- tidy(topicModel2, matrix = "beta") %>%
+#   mutate(topic = factor(topic, levels = 1:6, labels = topic_labels))
+# 
+# topic_terms %>%
+#   group_by(topic) %>%
+#   slice_max(beta, n = 10) %>%
+#   ungroup() %>%
+#   mutate(term = reorder_within(term, beta, topic)) %>%
+#   ggplot(aes(x = beta, y = term)) +
+#   geom_col(fill = "#8FAF82") +
+#   facet_wrap(~ topic, scales = "free_y") +
+#   scale_y_reordered() +
+#   labs(
+#     title = "Most Probable Terms Within Each Topic",
+#     x = "Term probability",
+#     y = NULL,
+#     caption = paste0(
+#       "Source: NexisUni news articles on deafness and technology (n = 205 articles), 1983\u20132026. ",
+#       "Analysis by Benji Leung."
+#     )
+#   ) +
+#   theme_minimal() +
+#   theme(plot.caption = element_text(hjust = 0, size = 10, color = "gray30"))
+# 
+# How do I make it so each topic label has it's own color?
 ```
 
 ```{r}
@@ -1059,15 +1327,25 @@ topic_labels <- c(
 topic_terms <- tidy(topicModel2, matrix = "beta") %>%
   mutate(topic = factor(topic, levels = 1:6, labels = topic_labels))
 
+topic_colors <- c(
+  "Communication Tools"  = "#8FAF82",  # sage green
+  "Deafness Research"    = "#6C9BC4",  # blue
+  "Technology Markets"   = "#D9A441",  # gold
+  "Deaf Experiences"     = "#C9706B",  # muted red
+  "Hearing Technology"   = "#9A86C2",  # purple
+  "Inclusive Technology" = "#4FA39A"   # teal
+)
+
 topic_terms %>%
   group_by(topic) %>%
   slice_max(beta, n = 10) %>%
   ungroup() %>%
   mutate(term = reorder_within(term, beta, topic)) %>%
-  ggplot(aes(x = beta, y = term)) +
-  geom_col(fill = "#8FAF82") +
+  ggplot(aes(x = beta, y = term, fill = topic)) +
+  geom_col(show.legend = FALSE) +
   facet_wrap(~ topic, scales = "free_y") +
   scale_y_reordered() +
+  scale_fill_manual(values = topic_colors) +
   labs(
     title = "Most Probable Terms Within Each Topic",
     x = "Term probability",
@@ -1087,6 +1365,7 @@ topic_terms %>%
 - Term probability is the likelihood that a topic generates a given word. Higher probability equates to the word being more characteristic of the topic
 - Communication tools has hear as it's most probable term, suggesting a focus on hearing technology for communication
 - Hearing technology has news as it's most probable term, suggesting a large overlap of news coverage and hearing technology
+- Hearing-centric topics have high term probabilities while inclusive topics do not
 :::
 
 ```{r}
@@ -1098,12 +1377,13 @@ topic_terms %>%
 #| fig-height: 6
 #| out-width: 90%
 ggplot(topic_overall_df,
-       aes(x = proportion, y = reorder(category, proportion))) +
-  geom_col(fill = "#8FAF82") +
+       aes(x = proportion, y = reorder(category, proportion), fill = category)) +
+  geom_col(show.legend = FALSE) +
   geom_text(
     aes(label = scales::percent(proportion, accuracy = 0.1)),
     hjust = -0.1
   ) +
+  scale_fill_manual(values = topic_colors) +
   scale_x_continuous(
     labels = scales::percent,
     expand = expansion(mult = c(0, 0.15))
@@ -1322,4 +1602,4 @@ Current news media positively portrays assistive technologies for d/Deaf and har
 Source data: <https://github.com/BenjaminInTech/CompText_JOUR389R/blob/main/docs/DTS_articles_fulltext.csv>
 :::
 
-**AI assistance (Claude, Anthropic) was used for code troubleshooting**
+**AI assistance (Claude, Anthropic) was used for code troubleshooting as well as creating some graphics**
